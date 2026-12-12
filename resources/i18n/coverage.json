@@ -1,0 +1,109 @@
+{
+  "total": 325,
+  "languages": {
+    "ar": {
+      "translated": 325,
+      "coverage": 100.0
+    },
+    "bn": {
+      "translated": 325,
+      "coverage": 100.0
+    },
+    "de": {
+      "translated": 325,
+      "coverage": 100.0
+    },
+    "el": {
+      "translated": 325,
+      "coverage": 100.0
+    },
+    "en": {
+      "translated": 0,
+      "coverage": 0.0
+    },
+    "es": {
+      "translated": 325,
+      "coverage": 100.0
+    },
+    "fa": {
+      "translated": 325,
+      "coverage": 100.0
+    },
+    "fr": {
+      "translated": 325,
+      "coverage": 100.0
+    },
+    "he": {
+      "translated": 325,
+      "coverage": 100.0
+    },
+    "hi": {
+      "translated": 325,
+      "coverage": 100.0
+    },
+    "id": {
+      "translated": 325,
+      "coverage": 100.0
+    },
+    "it": {
+      "translated": 325,
+      "coverage": 100.0
+    },
+    "ja": {
+      "translated": 325,
+      "coverage": 100.0
+    },
+    "ko": {
+      "translated": 325,
+      "coverage": 100.0
+    },
+    "nl": {
+      "translated": 325,
+      "coverage": 100.0
+    },
+    "pl": {
+      "translated": 325,
+      "coverage": 100.0
+    },
+    "pt": {
+      "translated": 325,
+      "coverage": 100.0
+    },
+    "ru": {
+      "translated": 325,
+      "coverage": 100.0
+    },
+    "sv": {
+      "translated": 325,
+      "coverage": 100.0
+    },
+    "th": {
+      "translated": 325,
+      "coverage": 100.0
+    },
+    "tr": {
+      "translated": 325,
+      "coverage": 100.0
+    },
+    "uk": {
+      "translated": 325,
+      "coverage": 100.0
+    },
+    "ur": {
+      "translated": 325,
+      "coverage": 100.0
+    },
+    "vi": {
+      "translated": 325,
+      "coverage": 100.0
+    },
+    "zh-CN": {
+      "translated": 325,
+      "coverage": 100.0
+    },
+    "zh-TW": {
+      "translated": 325,
+      "coverage": 100.0
+    }
+  }
+}

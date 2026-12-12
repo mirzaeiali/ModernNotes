@@ -1,0 +1,34 @@
+# Build directories and generated deployment output
+build/
+build-*/
+dist/
+cmake-build-*/
+
+# Qt Creator / Visual Studio / VS Code user state
+CMakeUserPresets.json
+*.user
+*.user.*
+.vs/
+.vscode/
+.idea/
+
+# Local databases, backups and exported notes
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.bak
+
+# Python caches used by the translation script
+__pycache__/
+*.pyc
+
+# Logs and temporary files
+*.log
+*.tmp
+Thumbs.db
+desktop.ini
+
+# Local screenshots produced during review
+/shots/

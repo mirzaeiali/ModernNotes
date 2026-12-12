@@ -1,0 +1,155 @@
+cmake_minimum_required(VERSION 3.21)
+
+project(TeleNote VERSION 1.0.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTOMOC ON)
+
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Sql Svg)
+find_package(ICU QUIET COMPONENTS uc i18n)
+
+qt_standard_project_setup()
+
+# ---------------------------------------------------------------------------
+# Core library: storage, domain models, services (no UI dependencies)
+# ---------------------------------------------------------------------------
+set(CORE_SOURCES
+    src/models/Note.h
+    src/models/Folder.h
+    src/models/NoteListModel.h
+    src/models/NoteListModel.cpp
+    src/models/FolderListModel.h
+    src/models/FolderListModel.cpp
+
+    src/database/DatabaseManager.h
+    src/database/DatabaseManager.cpp
+    src/database/NoteRepository.h
+    src/database/NoteRepository.cpp
+    src/database/FolderRepository.h
+    src/database/FolderRepository.cpp
+
+    src/services/SettingsService.h
+    src/services/SettingsService.cpp
+    src/services/ExportService.h
+    src/services/ExportService.cpp
+    src/services/ImportService.h
+    src/services/ImportService.cpp
+    src/services/BackupService.h
+    src/services/BackupService.cpp
+    src/services/RichTextFormatter.h
+    src/services/RichTextFormatter.cpp
+
+    src/localization/CalendarFormatter.h
+    src/localization/CalendarFormatter.cpp
+    src/localization/LocalizationManager.h
+    src/localization/LocalizationManager.cpp
+
+    src/utils/PersianDate.h
+    src/utils/PersianDate.cpp
+    src/utils/TextUtils.h
+    src/utils/TextUtils.cpp
+)
+
+add_library(telenote_core STATIC ${CORE_SOURCES})
+target_include_directories(telenote_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(telenote_core PUBLIC Qt6::Core Qt6::Gui Qt6::Sql)
+target_compile_definitions(telenote_core PUBLIC QT_NO_CAST_FROM_ASCII)
+
+if(ICU_FOUND)
+    target_link_libraries(telenote_core PUBLIC ICU::uc ICU::i18n)
+else()
+    # MSYS2's ICU does not ship a CMake config, but the import libraries are
+    # on the standard MinGW search path. Detect them explicitly so a missing
+    # ICU stops the configure step instead of failing later at link time.
+    find_path(ICU_INCLUDE_DIR unicode/udat.h)
+    find_library(ICUUC_LIBRARY NAMES icuuc)
+    find_library(ICUI18N_LIBRARY NAMES icui18n)
+    if(NOT ICU_INCLUDE_DIR OR NOT ICUUC_LIBRARY OR NOT ICUI18N_LIBRARY)
+        message(FATAL_ERROR
+            "ICU (uc and i18n) is required for calendar formatting but was not found. "
+            "Install ICU, add its prefix to CMAKE_PREFIX_PATH, or make sure the ICU "
+            "import libraries are on the compiler search path.")
+    endif()
+    target_include_directories(telenote_core PUBLIC ${ICU_INCLUDE_DIR})
+    target_link_libraries(telenote_core PUBLIC ${ICUUC_LIBRARY} ${ICUI18N_LIBRARY})
+endif()
+
+# ---------------------------------------------------------------------------
+# Application
+# ---------------------------------------------------------------------------
+set(APP_SOURCES
+    src/main.cpp
+    src/controllers/ApplicationController.h
+    src/controllers/ApplicationController.cpp
+    src/controllers/NoteEditorController.h
+    src/controllers/NoteEditorController.cpp
+)
+
+qt_add_executable(TeleNote ${APP_SOURCES})
+target_link_libraries(TeleNote PRIVATE
+    telenote_core
+    Qt6::Quick
+    Qt6::QuickControls2
+    Qt6::Qml
+    Qt6::Svg
+)
+
+file(GLOB_RECURSE APP_QML_FILES CONFIGURE_DEPENDS
+    ${CMAKE_CURRENT_SOURCE_DIR}/qml/*.qml
+    ${CMAKE_CURRENT_SOURCE_DIR}/qml/*.js
+)
+file(GLOB APP_FONT_FILES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/resources/fonts/*.ttf)
+file(GLOB APP_ICON_FILES CONFIGURE_DEPENDS
+    ${CMAKE_CURRENT_SOURCE_DIR}/resources/icons/*.svg
+    ${CMAKE_CURRENT_SOURCE_DIR}/resources/icons/*.png
+    ${CMAKE_CURRENT_SOURCE_DIR}/resources/icons/*.ico
+)
+file(GLOB APP_I18N_FILES CONFIGURE_DEPENDS
+    ${CMAKE_CURRENT_SOURCE_DIR}/resources/i18n/*.qm
+    ${CMAKE_CURRENT_SOURCE_DIR}/resources/i18n/*.json
+)
+
+qt_add_resources(TeleNote "app_assets"
+    PREFIX "/"
+    BASE "${CMAKE_CURRENT_SOURCE_DIR}"
+    FILES
+        ${APP_QML_FILES}
+        ${APP_FONT_FILES}
+        ${APP_ICON_FILES}
+        ${APP_I18N_FILES}
+)
+
+# A GUI application should not open a console window on Windows.
+if(WIN32)
+    set_target_properties(TeleNote PROPERTIES WIN32_EXECUTABLE TRUE)
+    # Embed the multi-size icon and version information in the executable.
+    target_sources(TeleNote PRIVATE resources/win/telenote.rc)
+endif()
+
+include(GNUInstallDirs)
+install(TARGETS TeleNote RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+
+# Desktop integration assets for Linux. They are installed by CMake, but the
+# Linux build itself is not verified on this Windows development machine.
+if(UNIX AND NOT APPLE)
+    install(FILES resources/linux/telenote.desktop
+            DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+    foreach(icon_size 48 64 128 256 512)
+        install(FILES
+                resources/linux/icons/hicolor/${icon_size}x${icon_size}/apps/telenote.png
+                DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/${icon_size}x${icon_size}/apps)
+    endforeach()
+endif()
+
+# ---------------------------------------------------------------------------
+# Tests
+# ---------------------------------------------------------------------------
+option(TELENOTE_BUILD_TESTS "Build the automated test suite" ON)
+if(TELENOTE_BUILD_TESTS)
+    find_package(Qt6 QUIET COMPONENTS Test)
+    if(Qt6Test_FOUND)
+        enable_testing()
+        add_subdirectory(tests)
+    endif()
+endif()

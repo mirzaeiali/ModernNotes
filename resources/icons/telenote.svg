@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TeleNote application icon — editable master.
+
+  Concept: a minimal notebook. A graphite cover, a sheet of warm light paper
+  and a single amber ribbon bookmark. No text, globes, clocks or calendars.
+
+  The raster exports in this folder are generated from this file. Edit this
+  SVG and regenerate with scripts/render_icons.ps1.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"
+     viewBox="0 0 256 256" role="img" aria-label="TeleNote">
+  <defs>
+    <linearGradient id="cover" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#343941"/>
+      <stop offset="1" stop-color="#1b1e23"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#fffaf0"/>
+      <stop offset="1" stop-color="#efe6d6"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffc46b"/>
+      <stop offset="1" stop-color="#e8901a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Graphite cover -->
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#cover)"/>
+
+  <!-- Light paper sheet -->
+  <rect x="54" y="40" width="148" height="176" rx="16" fill="url(#paper)"/>
+
+  <!-- Notebook spine: a slim graphite band on the paper's binding edge -->
+  <path d="M54 56a16 16 0 0 1 16-16h14v176H70a16 16 0 0 1-16-16z"
+        fill="#252a31"/>
+  <path d="M84 48h6v160h-6z" fill="#3b414a"/>
+
+  <!-- Amber ribbon bookmark -->
+  <path d="M168 40h22v92l-11-11-11 11z" fill="url(#ribbon)"/>
+
+  <!-- A single warm accent rule, kept away from the binding -->
+  <rect x="108" y="196" width="58" height="8" rx="4" fill="#e8901a" opacity="0.9"/>
+</svg>

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=TeleNote
+GenericName=Note Taking
+Comment=Private, local-first notes
+Exec=TeleNote
+Icon=telenote
+Terminal=false
+Categories=Utility;TextEditor;
+Keywords=notes;notebook;markdown;
+StartupWMClass=TeleNote

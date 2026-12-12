@@ -1,0 +1,73 @@
+name: Bug report
+description: Report a reproducible problem in TeleNote
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a problem. Please remove private note content and
+        never attach your real database or backup file.
+  - type: input
+    id: version
+    attributes:
+      label: TeleNote version
+      description: Shown in Settings → About.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: package
+    attributes:
+      label: How did you get TeleNote?
+      options:
+        - Portable release folder
+        - Built from source
+        - Other (explain below)
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: "Windows 11 24H2, Ubuntu 24.04, ..."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Use a fresh database if the issue is not specific to your data.
+      placeholder: |
+        1. Open TeleNote
+        2. Change language to ...
+        3. Click ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: Include error messages or screenshots with private content removed.
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context
+      description: Language, region, calendar, time zone, display scaling, theme, or anything else relevant.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues for a duplicate.
+          required: true
+        - label: I removed private note content from this report.
+          required: true
