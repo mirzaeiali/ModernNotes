@@ -1,6 +1,6 @@
 # Localization, region and calendars
 
-TeleNote separates four things that are often bundled together:
+ModernNotes separates four things that are often bundled together:
 
 1. **UI language** – which translation catalog is installed.
 2. **Region** – the source of regional defaults for date, number and currency.
@@ -59,12 +59,12 @@ the editor keeps the text's own bidi behaviour.
 
 - Source file: `translations/catalog.json`.
 - Generator: `scripts/build_translations.py`.
-- Runtime files: `resources/i18n/telenote_<code>.qm`.
-- Review file: `resources/i18n/telenote_<code>.ts`.
+- Runtime files: `resources/i18n/modernnotes_<code>.qm`.
+- Review file: `resources/i18n/modernnotes_<code>.ts`.
 - Coverage report: `resources/i18n/coverage.json`.
 
 Stable IDs are the complete English UI text. QML uses `qsTrId("...")`; C++ uses
-`trText("...")` or `TeleNote::trId("...")` from `src/utils/Translation.h`. The
+`trText("...")` or `ModernNotes::trId("...")` from `src/utils/Translation.h`. The
 generator scans these forms, writes a single-context QM catalog (the QM format
 allows omitting the Contexts block when all messages share the empty context) and
 regenerates the TS files.

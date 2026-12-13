@@ -39,28 +39,28 @@ bool BackupService::backup(DatabaseManager *database, const QString &destination
     if (error)
         error->clear();
     if (!database || !database->isOpen())
-        return fail(error, TeleNote::trId("The database is not available."));
+        return fail(error, ModernNotes::trId("The database is not available."));
     if (destination.trimmed().isEmpty())
-        return fail(error, TeleNote::trId("The backup path is not valid."));
+        return fail(error, ModernNotes::trId("The backup path is not valid."));
 
     const QFileInfo destinationInfo(destination);
     if (!destinationInfo.absoluteDir().exists())
-        return fail(error, TeleNote::trId("The destination folder does not exist."));
+        return fail(error, ModernNotes::trId("The destination folder does not exist."));
     if (destinationInfo.absoluteFilePath() == QFileInfo(database->databasePath()).absoluteFilePath())
-        return fail(error, TeleNote::trId("The backup file cannot be the database file itself."));
+        return fail(error, ModernNotes::trId("The backup file cannot be the database file itself."));
 
     if (QFileInfo::exists(destination)) {
         if (!QFile::remove(destination))
-            return fail(error, TeleNote::trId("The previous backup file was not removed."));
+            return fail(error, ModernNotes::trId("The previous backup file was not removed."));
     }
 
     QSqlQuery query(database->database());
     if (!query.exec(QStringLiteral("VACUUM INTO %1").arg(quotedPath(destinationInfo.absoluteFilePath())))) {
-        return fail(error, TeleNote::trId("Could not create the backup: %1").arg(query.lastError().text()));
+        return fail(error, ModernNotes::trId("Could not create the backup: %1").arg(query.lastError().text()));
     }
 
     if (!QFileInfo::exists(destination) || QFileInfo(destination).size() <= 0)
-        return fail(error, TeleNote::trId("The backup file was not created."));
+        return fail(error, ModernNotes::trId("The backup file was not created."));
 
     return true;
 }
@@ -70,15 +70,15 @@ bool BackupService::restore(DatabaseManager *database, const QString &source, QS
     if (error)
         error->clear();
     if (!database || !database->isOpen())
-        return fail(error, TeleNote::trId("The database is not available."));
+        return fail(error, ModernNotes::trId("The database is not available."));
 
     const QFileInfo sourceInfo(source);
     if (!sourceInfo.exists() || !sourceInfo.isFile())
-        return fail(error, TeleNote::trId("The backup file was not found."));
+        return fail(error, ModernNotes::trId("The backup file was not found."));
 
     const QString databasePath = database->databasePath();
     if (sourceInfo.absoluteFilePath() == QFileInfo(databasePath).absoluteFilePath())
-        return fail(error, TeleNote::trId("The selected file is the current database."));
+        return fail(error, ModernNotes::trId("The selected file is the current database."));
 
     QString validationError;
     if (!DatabaseManager::validateDatabaseFile(sourceInfo.absoluteFilePath(), &validationError))
@@ -93,7 +93,7 @@ bool BackupService::restore(DatabaseManager *database, const QString &source, QS
     if (QFileInfo::exists(databasePath)) {
         if (!QFile::copy(databasePath, safetyPath)) {
             database->open(databasePath);
-            return fail(error, TeleNote::trId("Could not create a safety copy before restoring."));
+            return fail(error, ModernNotes::trId("Could not create a safety copy before restoring."));
         }
         QFile::remove(databasePath);
     }
@@ -102,7 +102,7 @@ bool BackupService::restore(DatabaseManager *database, const QString &source, QS
         if (QFileInfo::exists(safetyPath))
             QFile::copy(safetyPath, databasePath);
         database->open(databasePath);
-        return fail(error, TeleNote::trId("Could not copy the backup file."));
+        return fail(error, ModernNotes::trId("Could not copy the backup file."));
     }
 
     QString openError;
@@ -111,7 +111,7 @@ bool BackupService::restore(DatabaseManager *database, const QString &source, QS
         if (QFileInfo::exists(safetyPath))
             QFile::copy(safetyPath, databasePath);
         database->open(databasePath);
-        return fail(error, TeleNote::trId("Could not open the restored database: %1").arg(openError));
+        return fail(error, ModernNotes::trId("Could not open the restored database: %1").arg(openError));
     }
 
     QFile::remove(safetyPath);

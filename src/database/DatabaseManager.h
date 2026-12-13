@@ -29,7 +29,7 @@ public:
     static QString defaultDatabasePath();
     static int latestSchemaVersion();
 
-    /** Verify that a file is a readable TeleNote database. */
+    /** Verify that a file is a readable ModernNotes database. */
     static bool validateDatabaseFile(const QString &filePath, QString *error = nullptr);
 
 private:

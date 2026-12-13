@@ -56,7 +56,7 @@ QString safeFileTitle(const QString &title)
 {
     QString value = title.trimmed();
     if (value.isEmpty())
-        value = TeleNote::trId("Untitled note");
+        value = ModernNotes::trId("Untitled note");
     value.replace(QRegularExpression(QStringLiteral("[\\\\/:*?\"<>|]")), QStringLiteral("-"));
     value.replace(QRegularExpression(QStringLiteral("\\s+")), QStringLiteral("-"));
     if (value.size() > 80)
@@ -109,11 +109,11 @@ bool ExportService::exportNote(const Note &note,
         error->clear();
 
     if (filePath.trimmed().isEmpty())
-        return fail(error, TeleNote::trId("The export path is not valid."));
+        return fail(error, ModernNotes::trId("The export path is not valid."));
 
     const QFileInfo info(filePath);
     if (!info.absoluteDir().exists())
-        return fail(error, TeleNote::trId("The destination folder does not exist."));
+        return fail(error, ModernNotes::trId("The destination folder does not exist."));
 
     if (format == Format::Txt) {
         QString text;
@@ -173,13 +173,13 @@ bool ExportService::exportNote(const Note &note,
         writer.setPageMargins(QMarginsF(18, 18, 18, 18), QPageLayout::Millimeter);
         writer.setResolution(300);
         writer.setTitle(note.displayTitle());
-        writer.setCreator(QStringLiteral("TeleNote"));
+        writer.setCreator(QStringLiteral("ModernNotes"));
 
         document->print(&writer);
     }
 
     if (!QFileInfo::exists(filePath) || QFileInfo(filePath).size() <= 0)
-        return fail(error, TeleNote::trId("Could not create the PDF file."));
+        return fail(error, ModernNotes::trId("Could not create the PDF file."));
 
     return true;
 }

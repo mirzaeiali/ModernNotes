@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=ModernNotes
+GenericName=Note Taking
+Comment=Private, local-first notes
+Exec=ModernNotes
+Icon=modernnotes
+Terminal=false
+Categories=Utility;TextEditor;
+Keywords=notes;notebook;markdown;
+StartupWMClass=ModernNotes

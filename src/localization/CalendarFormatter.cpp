@@ -46,8 +46,11 @@ QString formatWithPattern(qint64 millis, const QString &timeZoneId,
     const bool hasTimeZone = !timeZoneId.isEmpty();
     UErrorCode status = U_ZERO_ERROR;
 
+    // UDAT_NONE selects the locale's default date/time style rather than the
+    // supplied pattern on some ICU builds. UDAT_PATTERN is required to apply
+    // the custom pattern for every field.
     UDateFormat *format = udat_open(
-        UDAT_NONE, UDAT_NONE,
+        UDAT_PATTERN, UDAT_PATTERN,
         localeName.toUtf8().constData(),
         hasTimeZone ? toUChar(timeZoneId, timeZone) : nullptr, -1,
         toUChar(pattern, patternBuffer), -1, &status);

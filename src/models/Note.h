@@ -39,7 +39,7 @@ struct Note
     QString displayTitle() const
     {
         const QString trimmed = title.trimmed();
-        return trimmed.isEmpty() ? TeleNote::trId("Untitled") : trimmed;
+        return trimmed.isEmpty() ? ModernNotes::trId("Untitled") : trimmed;
     }
 
     QString previewText(int maximumLength = 240) const

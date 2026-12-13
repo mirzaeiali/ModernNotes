@@ -64,7 +64,7 @@ QString readTextFile(const QString &path, QString *error, bool *ok)
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly)) {
         if (error)
-            *error = TeleNote::trId("Could not open the file: %1").arg(file.errorString());
+            *error = ModernNotes::trId("Could not open the file: %1").arg(file.errorString());
         return QString();
     }
 
@@ -81,7 +81,7 @@ QString readTextFile(const QString &path, QString *error, bool *ok)
         text = decoder.decode(QByteArrayView(raw.constData() + 3, raw.size() - 3));
         if (decoder.hasError()) {
             if (error)
-                *error = TeleNote::trId("The file is not valid UTF-8.");
+                *error = ModernNotes::trId("The file is not valid UTF-8.");
             return QString();
         }
     } else if (raw.startsWith("\xFF\xFE")) {
@@ -89,7 +89,7 @@ QString readTextFile(const QString &path, QString *error, bool *ok)
         text = decoder.decode(QByteArrayView(raw.constData() + 2, raw.size() - 2));
         if (decoder.hasError()) {
             if (error)
-                *error = TeleNote::trId("The file is not valid UTF-16.");
+                *error = ModernNotes::trId("The file is not valid UTF-16.");
             return QString();
         }
     } else if (raw.startsWith("\xFE\xFF")) {
@@ -97,7 +97,7 @@ QString readTextFile(const QString &path, QString *error, bool *ok)
         text = decoder.decode(QByteArrayView(raw.constData() + 2, raw.size() - 2));
         if (decoder.hasError()) {
             if (error)
-                *error = TeleNote::trId("The file is not valid UTF-16.");
+                *error = ModernNotes::trId("The file is not valid UTF-16.");
             return QString();
         }
     } else {
@@ -126,7 +126,7 @@ bool writeTextFile(const QString &path, const QString &text, bool withBom, QStri
     QFile file(path);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
         if (error)
-            *error = TeleNote::trId("Could not open the file for writing: %1").arg(file.errorString());
+            *error = ModernNotes::trId("Could not open the file for writing: %1").arg(file.errorString());
         return false;
     }
 
@@ -137,13 +137,13 @@ bool writeTextFile(const QString &path, const QString &text, bool withBom, QStri
 
     if (file.write(data) != data.size()) {
         if (error)
-            *error = TeleNote::trId("Could not finish writing the file: %1").arg(file.errorString());
+            *error = ModernNotes::trId("Could not finish writing the file: %1").arg(file.errorString());
         return false;
     }
 
     if (!file.flush()) {
         if (error)
-            *error = TeleNote::trId("Could not finish saving the file: %1").arg(file.errorString());
+            *error = ModernNotes::trId("Could not finish saving the file: %1").arg(file.errorString());
         return false;
     }
     return true;

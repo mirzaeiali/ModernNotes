@@ -1,6 +1,6 @@
 # Support
 
-TeleNote is a local-first desktop note-taking application. This page explains
+ModernNotes is a local-first desktop note-taking application. This page explains
 where to get help and what information to include.
 
 ## Read the documentation first
@@ -15,7 +15,7 @@ where to get help and what information to include.
 
 Open a GitHub issue using the appropriate template. Include:
 
-- TeleNote version (visible in Settings → About).
+- ModernNotes version (visible in Settings → About).
 - Operating system and version.
 - Whether you use a packaged release, the portable folder or a local build.
 - The exact steps that led to the problem.

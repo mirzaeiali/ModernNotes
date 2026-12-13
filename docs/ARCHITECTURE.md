@@ -1,6 +1,6 @@
 # Architecture
 
-TeleNote is a C++17 desktop application with a Qt Quick/QML front end. The code is
+ModernNotes is a C++17 desktop application with a Qt Quick/QML front end. The code is
 deliberately layered so that QML contains presentation logic only.
 
 ## Layers
@@ -111,10 +111,11 @@ rather than blocking the event loop.
 ## Build and resources
 
 CMake globs QML files with `CONFIGURE_DEPENDS`, compiles the Qt resources, links
-Qt Core/Gui/Quick/QuickControls/Sql/Svg and ICU (`icuuc`, `icui18n`). On Windows a
+Qt Core/Gui/Quick/QuickControls/Sql and ICU (`icuuc`, `icui18n`). On Windows a
 `.rc` file embeds the multi-size icon and version metadata. On Linux the build
 installs a `.desktop` file and hicolor icons, but the Linux build is not verified
-on the current development machine.
+on the current development machine. Both platforms use the same supplied raster
+artwork, resized into the platform icon formats by `scripts/generate_icons.py`.
 
 At startup `main.cpp` registers the bundled Vazirmatn fonts and, when available,
 the system CJK, Devanagari/Bengali and Thai fonts, then applies the whole list as

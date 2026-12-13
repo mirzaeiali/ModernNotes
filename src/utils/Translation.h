@@ -3,7 +3,7 @@
 #include <QCoreApplication>
 #include <QString>
 
-namespace TeleNote {
+namespace ModernNotes {
 
 /**
  * Translate an id-based message.
@@ -22,4 +22,4 @@ inline QString trId(const char *id, const char *disambiguation)
     return QCoreApplication::translate("", id, disambiguation);
 }
 
-} // namespace TeleNote
+} // namespace ModernNotes

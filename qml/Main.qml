@@ -1,4 +1,4 @@
-import TeleNote 1.0
+import ModernNotes 1.0
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -14,7 +14,7 @@ ApplicationWindow {
     minimumWidth: 640
     minimumHeight: 480
     visible: true
-    title: "TeleNote"
+    title: "ModernNotes"
     color: Theme.background
     LayoutMirroring.enabled: localization.rtl
     LayoutMirroring.childrenInherit: true
@@ -75,7 +75,7 @@ ApplicationWindow {
     function openBackup() {
         var directory = documentsPath();
         backupDialog.currentFolder = Format.fileUrl(directory);
-        backupDialog.currentFile = Format.fileUrl(directory + "/telenote-backup-" + Format.todayStamp() + ".db");
+        backupDialog.currentFile = Format.fileUrl(directory + "/modernnotes-backup-" + Format.todayStamp() + ".db");
         backupDialog.open();
     }
 

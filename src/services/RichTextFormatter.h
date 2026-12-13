@@ -29,7 +29,8 @@ public:
     static RichTextState stateAt(QTextDocument *document,
                                  int selectionStart,
                                  int selectionEnd,
-                                 int cursorPosition);
+                                 int cursorPosition,
+                                 bool rightToLeft = true);
 
     static void apply(QTextDocument *document,
                       const QString &command,

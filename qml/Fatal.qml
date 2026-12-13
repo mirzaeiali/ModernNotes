@@ -1,4 +1,4 @@
-import TeleNote 1.0
+import ModernNotes 1.0
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -7,7 +7,7 @@ ApplicationWindow {
     width: 760
     height: 520
     visible: true
-    title: qsTrId("TeleNote — Startup error")
+    title: qsTrId("ModernNotes — Startup error")
     color: Theme.background
 
     ColumnLayout {

@@ -17,7 +17,7 @@ constexpr int kLatestSchemaVersion = 2;
 
 DatabaseManager::DatabaseManager(QObject *parent)
     : QObject(parent)
-    , m_connectionName(QStringLiteral("telenote_%1")
+    , m_connectionName(QStringLiteral("modernnotes_%1")
                            .arg(reinterpret_cast<quintptr>(this), 0, 16))
 {
 }
@@ -31,7 +31,7 @@ QString DatabaseManager::defaultDatabasePath()
 {
     QString directory = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     if (directory.isEmpty())
-        directory = QDir::homePath() + QStringLiteral("/.telenote");
+        directory = QDir::homePath() + QStringLiteral("/.modernnotes");
     return directory + QStringLiteral("/notes.db");
 }
 
@@ -51,7 +51,7 @@ bool DatabaseManager::open(const QString &filePath, QString *error)
     const QDir directory = info.absoluteDir();
     if (!directory.exists() && !directory.mkpath(QStringLiteral("."))) {
         if (error)
-            *error = TeleNote::trId("Could not create the database folder: %1").arg(directory.absolutePath());
+            *error = ModernNotes::trId("Could not create the database folder: %1").arg(directory.absolutePath());
         return false;
     }
 
@@ -61,7 +61,7 @@ bool DatabaseManager::open(const QString &filePath, QString *error)
 
     if (!db.open()) {
         if (error)
-            *error = TeleNote::trId("Could not open the database: %1").arg(db.lastError().text());
+            *error = ModernNotes::trId("Could not open the database: %1").arg(db.lastError().text());
         QSqlDatabase::removeDatabase(m_connectionName);
         return false;
     }
@@ -78,7 +78,7 @@ bool DatabaseManager::open(const QString &filePath, QString *error)
     for (const QString &pragma : pragmas) {
         if (!execute(pragma, &pragmaError)) {
             if (error)
-                *error = TeleNote::trId("Could not configure the database: %1").arg(pragmaError);
+                *error = ModernNotes::trId("Could not configure the database: %1").arg(pragmaError);
             db.close();
             db = QSqlDatabase();
             QSqlDatabase::removeDatabase(m_connectionName);
@@ -141,7 +141,7 @@ bool DatabaseManager::execute(const QString &sql, QString *error)
     QSqlDatabase db = database();
     if (!db.isValid()) {
         if (error)
-            *error = TeleNote::trId("The database connection is not available.");
+            *error = ModernNotes::trId("The database connection is not available.");
         return false;
     }
 
@@ -167,27 +167,27 @@ bool DatabaseManager::applyMigrations(QString *error)
             "  key TEXT PRIMARY KEY NOT NULL,"
             "  value TEXT NOT NULL"
             ")"), error)) {
-        return fail(TeleNote::trId("Could not create the metadata table: %1").arg(error ? *error : QString()));
+        return fail(ModernNotes::trId("Could not create the metadata table: %1").arg(error ? *error : QString()));
     }
 
     int version = 0;
     {
         QSqlQuery query(database());
         if (!query.exec(QStringLiteral("SELECT value FROM app_meta WHERE key = 'schema_version'")))
-            return fail(TeleNote::trId("Could not read the database version: %1").arg(query.lastError().text()));
+            return fail(ModernNotes::trId("Could not read the database version: %1").arg(query.lastError().text()));
         if (query.next())
             version = query.value(0).toInt();
     }
 
     if (version > kLatestSchemaVersion) {
-        return fail(TeleNote::trId("The database version (%1) is newer than the supported version (%2).")
+        return fail(ModernNotes::trId("The database version (%1) is newer than the supported version (%2).")
                         .arg(PersianDate::toPersianDigits(QString::number(version)),
                              PersianDate::toPersianDigits(QString::number(kLatestSchemaVersion))));
     }
 
     QSqlDatabase db = database();
     if (!db.transaction())
-        return fail(TeleNote::trId("Could not begin the migration transaction: %1").arg(db.lastError().text()));
+        return fail(ModernNotes::trId("Could not begin the migration transaction: %1").arg(db.lastError().text()));
 
     auto migrationFailed = [&](const QString &message) {
         db.rollback();
@@ -226,7 +226,7 @@ bool DatabaseManager::applyMigrations(QString *error)
 
             for (const QString &statement : statements) {
                 if (!query.exec(statement))
-                    return migrationFailed(TeleNote::trId("Could not create the notes table: %1").arg(query.lastError().text()));
+                    return migrationFailed(ModernNotes::trId("Could not create the notes table: %1").arg(query.lastError().text()));
             }
         } else if (nextVersion == 2) {
             const QStringList statements = {
@@ -237,7 +237,7 @@ bool DatabaseManager::applyMigrations(QString *error)
             };
             for (const QString &statement : statements) {
                 if (!query.exec(statement))
-                    return migrationFailed(TeleNote::trId("Could not create the database index: %1").arg(query.lastError().text()));
+                    return migrationFailed(ModernNotes::trId("Could not create the database index: %1").arg(query.lastError().text()));
             }
         }
 
@@ -246,13 +246,13 @@ bool DatabaseManager::applyMigrations(QString *error)
             "ON CONFLICT(key) DO UPDATE SET value = excluded.value"));
         query.bindValue(QStringLiteral(":version"), QString::number(nextVersion));
         if (!query.exec())
-            return migrationFailed(TeleNote::trId("Could not store the database version: %1").arg(query.lastError().text()));
+            return migrationFailed(ModernNotes::trId("Could not store the database version: %1").arg(query.lastError().text()));
 
         version = nextVersion;
     }
 
     if (!db.commit())
-        return fail(TeleNote::trId("Could not commit the migration transaction: %1").arg(db.lastError().text()));
+        return fail(ModernNotes::trId("Could not commit the migration transaction: %1").arg(db.lastError().text()));
 
     QSqlQuery userVersion(database());
     userVersion.exec(QStringLiteral("PRAGMA user_version = %1").arg(kLatestSchemaVersion));
@@ -266,7 +266,7 @@ bool DatabaseManager::validateDatabaseFile(const QString &filePath, QString *err
 
     if (!QFileInfo::exists(filePath)) {
         if (error)
-            *error = TeleNote::trId("The backup file was not found.");
+            *error = ModernNotes::trId("The backup file was not found.");
         return false;
     }
 
@@ -279,7 +279,7 @@ bool DatabaseManager::validateDatabaseFile(const QString &filePath, QString *err
         db.setConnectOptions(QStringLiteral("QSQLITE_OPEN_READONLY;QSQLITE_BUSY_TIMEOUT=3000"));
         if (!db.open()) {
             if (error)
-                *error = TeleNote::trId("Could not open the backup file: %1").arg(db.lastError().text());
+                *error = ModernNotes::trId("Could not open the backup file: %1").arg(db.lastError().text());
         } else {
             QSqlQuery query(db);
             const bool queryOk = query.exec(QStringLiteral(
@@ -290,7 +290,7 @@ bool DatabaseManager::validateDatabaseFile(const QString &filePath, QString *err
 
             if (!queryOk || tables.size() != 3) {
                 if (error)
-                    *error = TeleNote::trId("This file is not a valid TeleNote backup.");
+                    *error = ModernNotes::trId("This file is not a valid ModernNotes backup.");
             } else {
                 int version = 0;
                 QSqlQuery versionQuery(db);
@@ -301,7 +301,7 @@ bool DatabaseManager::validateDatabaseFile(const QString &filePath, QString *err
                 if (version > 0 && version <= kLatestSchemaVersion) {
                     valid = true;
                 } else if (error) {
-                    *error = TeleNote::trId("This backup version is not supported.");
+                    *error = ModernNotes::trId("This backup version is not supported.");
                 }
             }
         }

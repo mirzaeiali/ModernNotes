@@ -1,4 +1,4 @@
-import TeleNote 1.0
+import ModernNotes 1.0
 // Vector icon renderer built on Qt Quick Shapes. Keeping the paths in QML means
 // icons automatically follow the Graphite theme instead of shipping two SVG
 // colour variants.

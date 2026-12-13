@@ -85,14 +85,14 @@ ImportService::Result ImportService::importFiles(const QStringList &filePaths,
 {
     Result result;
     if (!repository) {
-        result.errors.append(TeleNote::trId("The database is not available."));
+        result.errors.append(ModernNotes::trId("The database is not available."));
         return result;
     }
 
     for (const QString &path : filePaths) {
         const QFileInfo info(path);
         if (!info.exists() || !info.isFile()) {
-            result.errors.append(TeleNote::trId("“%1” was not found.").arg(info.fileName()));
+            result.errors.append(ModernNotes::trId("“%1” was not found.").arg(info.fileName()));
             continue;
         }
 
@@ -100,7 +100,7 @@ ImportService::Result ImportService::importFiles(const QStringList &filePaths,
         bool readOk = false;
         const QString text = TextUtils::readTextFile(path, &readError, &readOk);
         if (!readOk) {
-            result.errors.append(TeleNote::trId("Could not read “%1”: %2").arg(info.fileName(), readError));
+            result.errors.append(ModernNotes::trId("Could not read “%1”: %2").arg(info.fileName(), readError));
             continue;
         }
 
@@ -115,12 +115,12 @@ ImportService::Result ImportService::importFiles(const QStringList &filePaths,
             document.reset(markdownDocument(text));
             title = titleForMarkdown(text, info.completeBaseName());
         } else {
-            result.errors.append(TeleNote::trId("The “%1” extension is not supported. Only TXT and Markdown.").arg(extension));
+            result.errors.append(ModernNotes::trId("The “%1” extension is not supported. Only TXT and Markdown.").arg(extension));
             continue;
         }
 
         if (title.trimmed().isEmpty())
-            title = TeleNote::trId("Imported note");
+            title = ModernNotes::trId("Imported note");
 
         const QString html = document->toHtml();
         const QString plain = document->toPlainText();
@@ -128,7 +128,7 @@ ImportService::Result ImportService::importFiles(const QStringList &filePaths,
         QString insertError;
         const int id = repository->insertImported(title, html, plain, folderId, &insertError);
         if (id < 0) {
-            result.errors.append(TeleNote::trId("Could not save “%1”: %2").arg(info.fileName(), insertError));
+            result.errors.append(ModernNotes::trId("Could not save “%1”: %2").arg(info.fileName(), insertError));
             continue;
         }
 

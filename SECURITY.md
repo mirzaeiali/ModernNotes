@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-TeleNote is a local desktop application. Security fixes are made on the current
+ModernNotes is a local desktop application. Security fixes are made on the current
 development line and, where practical, in the latest released 1.0.x build.
 
 | Version | Supported |
@@ -20,7 +20,7 @@ private security advisory feature, or through the private contact method listed
 on the maintainer's profile. Include:
 
 - A short description of the issue and its impact.
-- The TeleNote version, operating system and build type.
+- The ModernNotes version, operating system and build type.
 - Reproduction steps or a minimal proof of concept.
 - Whether the issue requires a malicious database, import file, backup file or
   local attacker.
@@ -31,7 +31,7 @@ reasonable time for a fix and coordinated disclosure before publishing details.
 
 ## Scope
 
-TeleNote stores notes in a local SQLite database and reads user-selected TXT,
+ModernNotes stores notes in a local SQLite database and reads user-selected TXT,
 Markdown, database and backup files. Relevant reports include, for example:
 
 - Memory-safety defects in parsing, import or restore paths.
@@ -46,12 +46,12 @@ Out of scope:
   documented product limitation, not a vulnerability.
 - An attacker who can already read or modify the user's files or process memory.
 - Issues that require disabling operating-system protections or Qt itself.
-- Missing security headers or server configuration, as TeleNote has no server.
+- Missing security headers or server configuration, as ModernNotes has no server.
 
 ## Handling of user data
 
 - Notes are stored unencrypted in the local application data directory.
-- TeleNote makes no network requests and has no account or cloud component.
+- ModernNotes makes no network requests and has no account or cloud component.
 - Backup and restore operate on user-selected local files. Restore validates the
   selected file and keeps a safety copy before replacing the database.
 - Do not attach a real database or note export to a public report. Use a

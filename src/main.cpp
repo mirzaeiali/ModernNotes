@@ -7,16 +7,18 @@
 
 #include <QDebug>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QFont>
 #include <QFontDatabase>
 #include <QGuiApplication>
-#include <QQmlComponent>
 #include <QIcon>
 #include <QLocale>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
+#include <QSettings>
+#include <QStandardPaths>
 #include <QUrl>
 
 namespace {
@@ -103,17 +105,93 @@ QStringList loadScriptFallbackFonts()
     return families;
 }
 
+bool copyDirectoryContents(const QString &sourcePath, const QString &targetPath)
+{
+    const QDir source(sourcePath);
+    if (!source.exists())
+        return true;
+
+    QDir target(targetPath);
+    if (!target.exists() && !QDir().mkpath(targetPath))
+        return false;
+
+    const QFileInfoList entries = source.entryInfoList(
+        QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot | QDir::Hidden);
+    for (const QFileInfo &entry : entries) {
+        const QString destination = target.filePath(entry.fileName());
+        if (entry.isDir()) {
+            if (!copyDirectoryContents(entry.absoluteFilePath(), destination))
+                return false;
+        } else if (!QFileInfo::exists(destination)) {
+            if (!QFile::copy(entry.absoluteFilePath(), destination))
+                return false;
+        }
+    }
+    return true;
+}
+
+// TeleNote 1.0.0 used a different application identity.  Import that profile
+// once, before any QSettings object or database path is created, so existing
+// notes and preferences survive the rename.  A ModernNotes profile always wins.
+void migrateLegacyProfile()
+{
+    const QString newDataDirectory =
+        QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    if (newDataDirectory.isEmpty())
+        return;
+
+    const QString organization = QGuiApplication::organizationName();
+    const QString application = QGuiApplication::applicationName();
+    QGuiApplication::setOrganizationName(QStringLiteral("TeleNote"));
+    QGuiApplication::setApplicationName(QStringLiteral("TeleNote"));
+    const QString legacyDataDirectory =
+        QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    QGuiApplication::setOrganizationName(organization);
+    QGuiApplication::setApplicationName(application);
+
+    if (legacyDataDirectory.isEmpty() || legacyDataDirectory == newDataDirectory)
+        return;
+
+    if (!QFileInfo::exists(newDataDirectory) && QDir(legacyDataDirectory).exists()) {
+        if (copyDirectoryContents(legacyDataDirectory, newDataDirectory))
+            qInfo("Imported the previous TeleNote profile from %s",
+                  qPrintable(legacyDataDirectory));
+    }
+
+    QSettings current;
+    if (!current.allKeys().isEmpty())
+        return;
+
+    QSettings legacy(QSettings::NativeFormat, QSettings::UserScope,
+                     QStringLiteral("TeleNote"), QStringLiteral("TeleNote"));
+    const QStringList keys = legacy.allKeys();
+    if (keys.isEmpty())
+        return;
+    for (const QString &key : keys)
+        current.setValue(key, legacy.value(key));
+    current.sync();
+}
+
 } // namespace
 
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
-    QGuiApplication::setOrganizationName(QStringLiteral("TeleNote"));
-    QGuiApplication::setOrganizationDomain(QStringLiteral("telenote.local"));
-    QGuiApplication::setApplicationName(QStringLiteral("TeleNote"));
-    QGuiApplication::setApplicationDisplayName(QStringLiteral("TeleNote"));
+    QGuiApplication::setOrganizationName(QStringLiteral("ModernNotes"));
+    QGuiApplication::setApplicationName(QStringLiteral("ModernNotes"));
+    QGuiApplication::setApplicationDisplayName(QStringLiteral("ModernNotes"));
     QGuiApplication::setApplicationVersion(QStringLiteral("1.0.0"));
-    QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/resources/icons/telenote.svg")));
+#ifdef Q_OS_LINUX
+    QGuiApplication::setDesktopFileName(QStringLiteral("modernnotes"));
+#endif
+
+    QIcon windowIcon;
+    for (const int size : { 16, 24, 32, 48, 64, 128, 256, 512 }) {
+        windowIcon.addFile(
+            QStringLiteral(":/resources/icons/modernnotes-%1.png").arg(size));
+    }
+    QGuiApplication::setWindowIcon(windowIcon);
+    migrateLegacyProfile();
 
     // Language, region, calendar and formatting are independent; the manager
     // defaults to English on a fresh profile and restores the user's choice
@@ -132,9 +210,9 @@ int main(int argc, char *argv[])
     QGuiApplication::setFont(defaultFont);
 
     qmlRegisterSingletonType(QUrl(QStringLiteral("qrc:/qml/Theme.qml")),
-                             "TeleNote", 1, 0, "Theme");
+                             "ModernNotes", 1, 0, "Theme");
     qmlRegisterSingletonType(QUrl(QStringLiteral("qrc:/qml/Format.qml")),
-                             "TeleNote", 1, 0, "Format");
+                             "ModernNotes", 1, 0, "Format");
 
     DatabaseManager database;
     QString databaseError;
@@ -160,19 +238,6 @@ int main(int argc, char *argv[])
     QQmlApplicationEngine engine;
     QObject::connect(&localization, &LocalizationManager::retranslate,
                      &engine, &QQmlEngine::retranslate);
-
-    if (qEnvironmentVariableIsSet("MN_QML_DIAG")) {
-        const QDir directory(QStringLiteral(":/qml/components"));
-        const QStringList files = directory.entryList({ QStringLiteral("*.qml") }, QDir::Files);
-        for (const QString &file : files) {
-            QQmlComponent component(&engine,
-                                    QUrl(QStringLiteral("qrc:/qml/components/") + file));
-            if (component.isError()) {
-                for (const QQmlError &error : component.errors())
-                    qWarning().noquote() << "DIAG" << error.toString();
-            }
-        }
-    }
 
     engine.rootContext()->setContextProperty(QStringLiteral("app"), &controller);
     engine.rootContext()->setContextProperty(QStringLiteral("settings"), &settings);

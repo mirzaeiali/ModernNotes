@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Compile the TeleNote translation catalog into Qt .qm files.
+"""Compile the ModernNotes translation catalog into Qt .qm files.
 
 The application uses id-based translations (``qsTrId`` in QML and
 ``QCoreApplication::translate("", id)`` in C++).  Keeping the catalog in JSON
 makes it easy to review, and this script emits both:
 
-* ``resources/i18n/telenote_<code>.qm`` -- the binary catalog loaded at runtime
-* ``translations/telenote_<code>.ts``    -- a Qt Linguist friendly source file
+* ``resources/i18n/modernnotes_<code>.qm`` -- the binary catalog loaded at runtime
+* ``translations/modernnotes_<code>.ts``    -- a Qt Linguist friendly source file
 * ``resources/i18n/coverage.json``       -- honest per-language coverage data
 
 The .qm writer follows the format implemented by Qt's QTranslator; the unit
@@ -132,7 +132,7 @@ def build_ts(code: str, entries: dict[str, str], keys: list[str]) -> str:
         "<!DOCTYPE TS>",
         f'<TS version="2.1" language="{code}">',
         "<context>",
-        "<name>TeleNote</name>",
+        "<name>ModernNotes</name>",
     ]
     for key in keys:
         value = entries.get(key, "")
@@ -212,8 +212,8 @@ def main() -> int:
         # Only keep known keys so a stale catalog entry cannot silently ship.
         filtered = {key: value for key, value in entries.items() if key in keys and value}
         qm = build_qm(code, filtered)
-        (QM_DIR / f"telenote_{code}.qm").write_bytes(qm)
-        (TS_DIR / f"telenote_{code}.ts").write_text(
+        (QM_DIR / f"modernnotes_{code}.qm").write_bytes(qm)
+        (TS_DIR / f"modernnotes_{code}.ts").write_text(
             build_ts(code, filtered, keys), encoding="utf-8")
         translated = len(filtered)
         coverage["languages"][code] = {

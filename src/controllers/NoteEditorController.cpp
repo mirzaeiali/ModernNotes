@@ -33,6 +33,11 @@ NoteEditorController::NoteEditorController(NoteRepository *repository,
             emit saveStatusChanged();
             emit metadataChanged();
         });
+        connect(m_localization, &LocalizationManager::languageChanged,
+                this, [this]() {
+                    configureDocument();
+                    emit formatChanged();
+                });
     }
 
     m_debounceTimer.setSingleShot(true);
@@ -234,7 +239,9 @@ void NoteEditorController::configureDocument()
     doc->setDefaultFont(font);
 
     QTextOption option = doc->defaultTextOption();
-    option.setTextDirection(Qt::RightToLeft);
+    option.setTextDirection(m_localization && m_localization->rtl()
+                                ? Qt::RightToLeft
+                                : Qt::LeftToRight);
     doc->setDefaultTextOption(option);
 
     doc->setDocumentMargin(0);
@@ -251,10 +258,6 @@ void NoteEditorController::clearDocument()
     doc->clear();
 
     QTextCursor cursor(doc);
-    QTextBlockFormat blockFormat;
-    blockFormat.setAlignment(Qt::AlignRight);
-    cursor.setBlockFormat(blockFormat);
-
     QTextCharFormat characterFormat;
     characterFormat.setFontFamilies({ QStringLiteral("Vazirmatn") });
     characterFormat.setFontPointSize(12.5);
@@ -276,9 +279,6 @@ void NoteEditorController::applyPendingContent()
     if (m_pendingHtml.trimmed().isEmpty() && m_pendingText.trimmed().isEmpty()) {
         doc->clear();
         QTextCursor cursor(doc);
-        QTextBlockFormat blockFormat;
-        blockFormat.setAlignment(Qt::AlignRight);
-        cursor.setBlockFormat(blockFormat);
         QTextCharFormat characterFormat;
         characterFormat.setFontFamilies({ QStringLiteral("Vazirmatn") });
         characterFormat.setFontPointSize(12.5);
@@ -437,7 +437,9 @@ void NoteEditorController::updateFormatState(int selectionStart,
     QTextDocument *doc = document();
     if (!doc)
         return;
-    m_formatState = RichTextFormatter::stateAt(doc, selectionStart, selectionEnd, cursorPosition);
+    m_formatState = RichTextFormatter::stateAt(
+        doc, selectionStart, selectionEnd, cursorPosition,
+        !m_localization || m_localization->rtl());
     emit formatChanged();
 }
 

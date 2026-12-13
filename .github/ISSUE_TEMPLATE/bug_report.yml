@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a reproducible problem in TeleNote
+description: Report a reproducible problem in ModernNotes
 title: "[Bug]: "
 labels: ["bug"]
 body:
@@ -11,7 +11,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: TeleNote version
+      label: ModernNotes version
       description: Shown in Settings → About.
       placeholder: "1.0.0"
     validations:
@@ -19,9 +19,11 @@ body:
   - type: dropdown
     id: package
     attributes:
-      label: How did you get TeleNote?
+      label: How did you get ModernNotes?
       options:
+        - Windows installer
         - Portable release folder
+        - Linux package or AppImage
         - Built from source
         - Other (explain below)
     validations:
@@ -39,7 +41,7 @@ body:
       label: Steps to reproduce
       description: Use a fresh database if the issue is not specific to your data.
       placeholder: |
-        1. Open TeleNote
+        1. Open ModernNotes
         2. Change language to ...
         3. Click ...
     validations:

@@ -1,12 +1,12 @@
 name: Feature request
-description: Suggest a focused improvement for TeleNote
+description: Suggest a focused improvement for ModernNotes
 title: "[Feature]: "
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        TeleNote is intentionally a local-first, lightweight note app. Please
+        ModernNotes is intentionally a local-first, lightweight note app. Please
         explain the problem first, then the smallest change that would solve it.
   - type: textarea
     id: problem

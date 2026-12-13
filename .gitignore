@@ -20,6 +20,13 @@ CMakeUserPresets.json
 *.sqlite3
 *.bak
 
+# Generated installers and Linux packages
+*.AppImage
+*.deb
+*.rpm
+*.msi
+/release/
+
 # Python caches used by the translation script
 __pycache__/
 *.pyc
@@ -29,6 +36,14 @@ __pycache__/
 *.tmp
 Thumbs.db
 desktop.ini
+
+# Local environment and signing credentials
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
 
 # Local screenshots produced during review
 /shots/

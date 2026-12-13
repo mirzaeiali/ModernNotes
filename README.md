@@ -1,141 +1,227 @@
-# TeleNote
+# ModernNotes
 
-**TeleNote** is a local-first desktop note-taking application built with **C++17, Qt 6 and QML**.
-It follows the interaction model of Samsung Notes and adapts the **Graphite** visual language of
-[VibeFarsi](https://vibefarsi.ir/) to Qt Quick: neutral graphite surfaces, a warm amber accent,
-soft borders, 10–14 px radii and restrained motion.
+<p align="center">
+  <img src="resources/icons/modernnotes-128.png" width="96" height="96" alt="ModernNotes application icon">
+</p>
 
-The interface is available in **26 languages** with automatic left-to-right or right-to-left layout.
-Language, region, calendar, date/time format, time zone, numbering system and currency are
-independent settings, so an English UI can use Persian digits, or a German UI can display Solar
-Hijri dates. Notes live in a local SQLite database; there is no account, network access or cloud
-dependency.
+<p align="center">
+  <strong>A private, local-first notebook for Windows and Linux.</strong><br>
+  Rich text, folders, search, backups and calendar-aware dates — without an account or a cloud.
+</p>
 
-![TeleNote – dark theme](docs/screenshots/01-main-dark.png)
+ModernNotes is a desktop note-taking application built with **C++17, Qt 6 and QML**.
+Notes are stored in a local SQLite database, the editor is designed for writing rather
+than configuration, and every regional preference is independent: an English interface
+can show Solar Hijri dates and Persian digits, while a German interface can use a
+different calendar, time zone and currency.
 
----
+![ModernNotes with the dark theme](docs/screenshots/01-main-dark.png)
 
-## Highlights
+## Contents
 
-- **Real desktop application** – C++ backend, QML front end, CMake build, SQLite storage.
-- **26 UI languages** – English by default, native language names, searchable picker, honest
-  per-language coverage, English fallback and translated plural strings. Persian, Arabic, Hebrew
-  and Urdu switch the layout to RTL.
-- **Independent regional settings** – language, region, calendar, short/long date style, 12/24-hour
-  time, seconds, time zone, first day of week, week numbering, numbering system, separators,
-  grouping and currency. Every section has a live preview.
-- **Nine calendar systems** – Gregorian, Solar Hijri, Islamic, Islamic Civil, Hebrew, Chinese,
-  Japanese, Buddhist and Indian National. Dates are formatted for display; stored UTC timestamps
-  are never rewritten.
-- **Three-pane workspace** – collapsible navigation sidebar, note list/grid, distraction-free editor.
-  On narrow windows the layout turns into a list + editor flow with a sidebar drawer.
-- **Rich-text editing** – bold, italic, underline, strikethrough, three heading levels, bullet and
-  numbered lists, left/center/right alignment, text colour, highlight, undo/redo and clear formatting.
-- **Autosave** – changes are saved 850 ms after typing stops, and at least every 5 s while typing;
-  the header shows saving / saved / error state. `Ctrl+S` saves immediately.
-- **Complete note lifecycle** – create, edit, rename, favourite, archive, move to folder, trash,
-  restore, permanently delete and empty trash.
-- **Folders** – create, rename, recolour, delete (notes are kept and become “without folder”).
-- **Search, sort and views** – normalised Persian/Arabic search across titles and content, sorting
-  by creation/modification date, card and compact list views.
-- **Themes** – Graphite dark theme by default, plus a light theme; preference is persisted.
-- **Import / export** – TXT, Markdown and PDF export; TXT/Markdown import (UTF-8 and BOM aware).
-- **Backup / restore** – database backup via `VACUUM INTO`, validated restore with an automatic
-  pre-restore safety copy.
-- **Quality-of-life details** – confirmation dialogs for destructive actions, toast notifications,
-  keyboard shortcuts dialog, save status, empty states and settings page.
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Platform support](#platform-support)
+- [Languages and calendars](#languages-and-calendars)
+- [Installation](#installation)
+- [Build from source](#build-from-source)
+- [Tests and packaging](#tests-and-packaging)
+- [Data, privacy and backups](#data-privacy-and-backups)
+- [Keyboard shortcuts](#keyboard-shortcuts)
+- [Project structure](#project-structure)
+- [Roadmap and limitations](#roadmap-and-limitations)
+- [Contributing](#contributing)
+- [License and acknowledgements](#license-and-acknowledgements)
 
-### Screenshots
+## Features
 
-| Editor | Light theme |
+### Writing
+
+- Rich-text editor with **bold**, *italic*, underline, strikethrough, three heading
+  levels, bullet and numbered lists, left/center/right/justify alignment, text colour,
+  highlight colour and clear formatting.
+- Autosave 850 ms after typing stops and at least every 5 seconds while typing, with
+  visible **saving / saved / error** state. `Ctrl+S` saves immediately.
+- Word and character counts, localized last-modified time and undo/redo.
+- Distraction-free editor pane; notes with unsaved changes are saved before switching.
+
+### Organising
+
+- **All notes, Favorites, Recent (last 7 days), Archive and Trash** views.
+- Folders with colours and note counts; create, rename, recolour and delete folders
+  without deleting their notes.
+- Move notes between folders, mark favourites, archive, restore from trash, delete
+  permanently and empty the trash.
+- Search across titles and note text with normalization for Arabic/Persian letter
+  variants and diacritics.
+- Sort by last modified or creation date in either direction, or by title.
+- Card and compact list layouts, plus a collapsible sidebar and a responsive
+  list/editor flow on narrow windows.
+
+### Files and safety
+
+- Export a note as **TXT, Markdown or PDF**.
+- Import one or more **TXT or Markdown** files as new notes, with UTF-8/BOM handling.
+- Database **backup and restore** using SQLite `VACUUM INTO`; restore validates the
+  source and keeps a safety copy before replacing the database.
+- Confirmation dialogs for destructive actions, toast feedback, empty states and an
+  in-app shortcuts reference.
+
+### Appearance and language
+
+- Graphite **dark theme** by default, plus a light theme; the choice is persisted.
+- **26 interface languages** with native names, searchable picker and honest coverage
+  reporting. Persian, Arabic, Hebrew and Urdu use right-to-left layouts.
+- **Nine calendar systems** and independent date, time, number, currency and
+  first-day-of-week settings, each with a live preview.
+- Bundled **Vazirmatn** font for Latin, Arabic and Persian, with system-font fallback
+  for CJK, Indic and Thai scripts.
+
+## Screenshots
+
+| Editor | Settings |
 | --- | --- |
-| ![Editor](docs/screenshots/02-editor.png) | ![Light](docs/screenshots/04-light-mode.png) |
+| ![Editing a note](docs/screenshots/02-editor.png) | ![Language and regional settings](docs/screenshots/03-settings.png) |
 
-| Settings | Trash |
+| Dark workspace | Light theme and trash |
 | --- | --- |
-| ![Settings](docs/screenshots/03-settings.png) | ![Trash](docs/screenshots/05-trash.png) |
+| ![All notes](docs/screenshots/01-main-dark.png) | ![Light theme with the trash view](docs/screenshots/04-light-trash.png) |
 
-The screenshots show the Persian interface (RTL). The same screens are available in
-the other 25 languages, including LTR layouts.
+The screenshots use sample notes created for documentation. They show the English
+interface; the same screens are available in the other 25 languages.
 
----
+## Platform support
 
-## Technology
+| Platform | Status | Distribution |
+| --- | --- | --- |
+| Windows 11 x64 | Built and tested | `ModernNotes-Setup-x64.exe` installer and portable zip |
+| Windows 10 x64 | Expected to work, not tested here | Same installer and portable zip |
+| Linux x86_64 | Build target, not tested locally | AppImage, `.deb` and `.rpm` via the release workflow |
+| macOS | Not an official target | No package or support commitment |
 
-| Area | Choice |
-| --- | --- |
-| Language | C++17 |
-| UI | Qt Quick / QML, Qt Quick Controls 2, Qt Quick Layouts |
-| Storage | Qt SQL + SQLite (WAL journal, foreign keys) |
-| Build | CMake 3.21+, Ninja |
-| Localization | Qt Linguist (`QTranslator`, `.qm`) + generated JSON catalog |
-| Calendars | ICU `udat` (Gregorian, Solar Hijri, Islamic, Hebrew, Chinese, Japanese, Buddhist, Indian National) |
-| Fonts | Vazirmatn (Regular, Medium, SemiBold, Bold), SIL Open Font License; system CJK/Indic/Thai fonts for automatic script fallback |
-| Tests | Qt Test |
-| License | MIT |
+The Windows installer is per-user by default and installs under
+`%LOCALAPPDATA%\Programs\ModernNotes`. It adds a Start Menu shortcut, offers an
+optional desktop shortcut and includes an uninstaller. The installer also offers an
+all-users mode that uses the standard Program Files location. It does not delete
+notes or settings when uninstalling.
 
-Developed and verified with **Qt 6.12.1**, **MinGW-w64 GCC 16.2.0** (MSYS2) and **CMake 4.5.1**
-on Windows 11. The code uses no web technology, React, Electron or WebView.
+Linux packaging is configured in the repository and built by CI. Linux artifacts are
+not built on the Windows development machine used for the Windows release, so they
+have not been launched or package-tested here. Please test the package on your
+distribution before deploying it widely.
 
----
+## Languages and calendars
 
-## Project structure
+The interface is available in:
 
-```text
-TeleNote/
-├── CMakeLists.txt
-├── README.md, CONTRIBUTING.md, SECURITY.md, SUPPORT.md, CODE_OF_CONDUCT.md
-├── LICENSE                     # MIT License
-├── THIRD_PARTY_NOTICES.md      # Vazirmatn, Qt, ICU notices
-├── .github/                    # issue forms and pull-request template
-├── scripts/
-│   ├── deploy.ps1              # Release build + portable deployment
-│   ├── build_translations.py   # catalog → QM/TS/coverage
-│   ├── render_icons.cpp        # SVG rasteriser (development utility)
-│   └── render_icons.ps1        # regenerate PNG/ICO/hicolor assets
-├── translations/
-│   └── catalog.json            # translation source of truth (26 languages)
-├── src/
-│   ├── main.cpp                # startup, fonts, singletons, localization, DB bootstrap
-│   ├── controllers/            # ApplicationController, NoteEditorController
-│   ├── database/               # DatabaseManager + repositories (all SQL lives here)
-│   ├── localization/           # LocalizationManager, CalendarFormatter
-│   ├── models/                 # Note, Folder, QAbstractListModel adapters
-│   ├── services/               # export, import, backup, rich text, settings
-│   └── utils/                  # translated-text helper, date/text utilities
-├── qml/
-│   ├── Main.qml                # window, layout, shortcuts, dialogs, file pickers
-│   ├── Theme.qml               # central Graphite design tokens (singleton)
-│   ├── Format.qml              # localized number/date/url helpers (singleton)
-│   ├── Fatal.qml               # database initialisation failure screen
-│   └── components/             # sidebar, notes panel, editor, settings, dialogs
-├── resources/
-│   ├── fonts/                  # Vazirmatn + OFL licence
-│   ├── icons/                  # SVG master + generated PNG sizes
-│   ├── i18n/                   # generated QM/TS files and coverage.json
-│   ├── win/                    # multi-size ICO + version resource
-│   └── linux/                  # .desktop file + hicolor icons
-├── tests/
-│   └── test_telenote.cpp       # Qt Test suite (including localization)
-└── docs/                       # screenshots, localization and architecture notes
+| Language | Native name | Language | Native name |
+| --- | --- | --- | --- |
+| English | English | Persian | فارسی |
+| Arabic | العربية | German | Deutsch |
+| French | Français | Spanish | Español |
+| Chinese (Simplified) | 简体中文 | Chinese (Traditional) | 繁體中文 |
+| Japanese | 日本語 | Korean | 한국어 |
+| Hindi | हिन्दी | Urdu | اردو |
+| Turkish | Türkçe | Russian | Русский |
+| Portuguese | Português | Italian | Italiano |
+| Dutch | Nederlands | Indonesian | Bahasa Indonesia |
+| Vietnamese | Tiếng Việt | Thai | ไทย |
+| Polish | Polski | Ukrainian | Українська |
+| Swedish | Svenska | Greek | Ελληνικά |
+| Hebrew | עברית | Bengali | বাংলা |
+
+All non-English catalogs cover the current string set (325 of 325 strings). They have
+not been reviewed by a professional translation agency; native-speaker corrections
+are welcome.
+
+Supported calendars: **Gregorian, Solar Hijri (Persian), Islamic, Islamic Civil,
+Hebrew, Chinese, Japanese, Buddhist and Indian National**. Calendar and time-zone
+settings change display formatting only. Stored timestamps remain UTC and are never
+rewritten by a display preference.
+
+## Installation
+
+Release artifacts are produced by the tag-only workflow in
+[`.github/workflows/release.yml`](.github/workflows/release.yml). Ordinary commits and
+pull requests never publish a release. Download the latest files from the
+[Releases page](../../releases); the links below assume the current version, 1.0.0.
+
+### Windows
+
+1. Download `ModernNotes-Setup-x64.exe` from the [Releases page](../../releases).
+2. Run the installer and choose an install location (per-user by default), then
+   optionally enable the desktop shortcut.
+3. Launch **ModernNotes** from the Start Menu or the desktop shortcut.
+4. Uninstall from **Settings → Apps → Installed apps** or the Start Menu uninstall
+   entry. Notes and settings remain in `%APPDATA%`.
+
+For a portable copy, download `ModernNotes-1.0.0-win64.zip`, extract it and run
+`ModernNotes.exe`. No Qt or MSYS2 installation is required on the target machine.
+
+### Linux
+
+The release workflow is set up to produce three artifact types:
+
+- `ModernNotes-1.0.0-x86_64.AppImage` - self-contained; make it executable and run it.
+- `.deb` - install with `sudo apt install ./modernnotes_1.0.0_amd64.deb`.
+- `.rpm` - install with `sudo dnf install ./modernnotes-1.0.0-*.x86_64.rpm`.
+
+The `.deb` and `.rpm` packages use the distribution's Qt 6 packages as dependencies;
+the AppImage bundles its own Qt runtime and QML modules. Verify file checksums against
+the release's `SHA256SUMS.txt`.
+
+```bash
+# AppImage
+chmod +x ModernNotes-1.0.0-x86_64.AppImage
+./ModernNotes-1.0.0-x86_64.AppImage
+
+# Debian/Ubuntu
+sudo apt install ./modernnotes_1.0.0_amd64.deb
+ModernNotes
+
+# Fedora/RHEL
+sudo dnf install ./modernnotes-1.0.0-*.x86_64.rpm
+ModernNotes
 ```
 
-QML only presents state and forwards user intents to `ApplicationController` /
-`NoteEditorController`. All persistence, filtering, formatting and file work happens in C++.
+Remove a distribution package with `sudo apt remove modernnotes` or
+`sudo dnf remove modernnotes`. Removing the AppImage is a matter of deleting the file.
+All three formats leave the notes database in the user application-data directory.
 
----
+## Build from source
 
-## Build
+Clone the repository with Git and run the commands below from the repository root.
+The checkout works on Windows and Linux; the commands below select the toolchain
+for each platform.
 
-### Prerequisites
+### Requirements
 
-- Qt 6.5 or newer (tested with 6.12.1), built with a C++17 compiler.
-- CMake 3.21+ and Ninja.
-- On Windows the tested setup is MSYS2’s `mingw64` toolchain (Qt + GCC + Ninja).
+- C++17 compiler
+- CMake 3.21 or newer and Ninja
+- Qt 6.5 or newer with Core, Gui, Qml, Quick, Quick Controls 2 and Sql
+- ICU (`uc` and `i18n`) for calendar formatting
+- Python 3 with Pillow only if you need to regenerate the icon assets
 
-### Debug build (development)
+The verified Windows environment is Qt 6.12.1 and MinGW-w64 GCC 16.2.0 from MSYS2.
+Qt 6.5 is the declared minimum.
 
-PowerShell on the verified machine:
+### Windows (MSYS2 / MinGW)
+
+Install the toolchain and Qt packages:
+
+```powershell
+$env:PATH = "C:\msys64\usr\bin;$env:PATH"
+pacman -S --needed `
+  mingw-w64-x86_64-gcc `
+  mingw-w64-x86_64-cmake `
+  mingw-w64-x86_64-ninja `
+  mingw-w64-x86_64-qt6-base `
+  mingw-w64-x86_64-qt6-declarative `
+  mingw-w64-x86_64-qt6-tools `
+  mingw-w64-x86_64-icu
+```
+
+Configure and build:
 
 ```powershell
 $env:PATH = "C:\msys64\mingw64\bin;C:\msys64\usr\bin;$env:PATH"
@@ -146,150 +232,124 @@ cmake -S . -B build -G Ninja `
   -DCMAKE_CXX_COMPILER=C:/msys64/mingw64/bin/g++.exe
 
 cmake --build build --parallel 4
+.\build\ModernNotes.exe
 ```
 
-Run it while the Qt `bin` directory is on `PATH`:
+Qt must be on `PATH` for a plain development build. The deployment script collects the
+runtime automatically for distribution.
+
+### Linux
+
+Install the development packages for your distribution. The release CI uses
+Debian 13 (trixie), which provides Qt 6.5 or newer:
+
+```bash
+sudo apt install build-essential cmake ninja-build \
+  qt6-base-dev qt6-declarative-dev qt6-tools-dev \
+  qt6-translations-l10n libicu-dev libgl1-mesa-dev
+```
+
+Ubuntu 24.04 and older Debian releases ship Qt 6.4, which is below the minimum
+version; use a newer distribution, a Qt 6.5+ backport or the AppImage instead.
+
+Then configure, build, test and optionally install:
+
+```bash
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel "$(nproc)"
+QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
+sudo cmake --install build --prefix /usr
+```
+
+The install step places the executable, desktop entry and hicolor icons in the
+standard system directories.
+
+## Tests and packaging
+
+### Automated tests
+
+The Qt Test suite covers storage, migrations, note and folder lifecycles, search,
+rich-text formatting, import/export, backup/restore, text encoding, localization,
+calendar/number formatting and right-to-left state:
+
+```bash
+QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
+```
+
+The suite contains 14 test functions plus the Qt Test fixture.
+
+### Windows portable folder and installer
+
+The release scripts need Inno Setup 6 for the installer. The Qt translation catalogs
+are optional; the script uses `share/qt6/translations` when present, or accepts an
+explicit path.
 
 ```powershell
-.\build\TeleNote.exe
+# Portable folder in dist\ModernNotes, plus an optional zip
+powershell -ExecutionPolicy Bypass -File scripts\deploy.ps1 -Zip
+
+# Installer in dist\ModernNotes-Setup-x64.exe
+powershell -ExecutionPolicy Bypass -File scripts\build_installer.ps1 -Zip
 ```
 
-### Release build
+The deployment stages `ModernNotes.exe`, Qt DLLs, QML modules, platform and SQL
+plugins, ICU and MinGW runtime libraries, Qt translations, `qt.conf`, the licence
+notices and the README. The installer packages that folder with a Start Menu shortcut,
+optional desktop shortcut and uninstaller.
 
-```powershell
-cmake -S . -B build-release -G Ninja `
-  -DCMAKE_BUILD_TYPE=Release `
-  -DCMAKE_PREFIX_PATH=C:/msys64/mingw64 `
-  -DCMAKE_CXX_COMPILER=C:/msys64/mingw64/bin/g++.exe `
-  -DTELENOTE_BUILD_TESTS=OFF
+### Linux AppImage, .deb and .rpm
 
-cmake --build build-release --parallel 4
+The AppImage script requires `linuxdeploy` and `linuxdeploy-plugin-qt`:
+
+```bash
+export LINUXDEPLOY=/path/to/linuxdeploy
+export LINUXDEPLOY_PLUGIN_QT=/path/to/linuxdeploy-plugin-qt
+bash scripts/build_appimage.sh
 ```
 
----
+CPack builds the Debian and RPM packages from the same CMake install rules:
 
-## Portable distribution (no Qt or MSYS2 needed)
-
-A plain `TeleNote.exe` will not start on a machine without Qt because the Qt and MinGW runtime
-DLLs are missing. The repository therefore contains a deployment script that collects every
-required Qt DLL, QML module, SQL driver, ICU library and MinGW runtime next to the executable.
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\deploy.ps1
+```bash
+bash scripts/build_packages.sh
 ```
 
-It produces:
+Artifacts are written to `dist/` and `build-linux-packages/`. Generated binaries and
+packages are intentionally ignored by Git.
 
-```text
-dist/TeleNote/
-├── TeleNote.exe
-├── README.md              # copy of this document
-├── LICENSE                # MIT License
-├── THIRD_PARTY_NOTICES.md
-├── VAZIRMATN-OFL.txt
-├── qt.conf                # points Qt at the local plugins/QML folders
-├── Qt6*.dll               # Qt runtime
-├── libstdc++-6.dll, libgcc_s_seh-1.dll, libwinpthread-1.dll
-├── libicuuc78.dll, libicuin78.dll, libicudt78.dll
-├── platforms/, sqldrivers/, imageformats/, ...
-└── qml/                   # QtQuick, Controls, Layouts, Dialogs, ...
+### Icon regeneration
+
+The supplied artwork is the only official application icon. The original raster master
+is preserved at `resources/icons/modernnotes-master.jpg` with its exact bytes. The
+Windows ICO (16, 24, 32, 48 and 256 px) and Linux hicolor PNGs (48, 64, 128, 256 and
+512 px) are generated with Pillow's Lanczos resampling:
+
+```bash
+python scripts/generate_icons.py
 ```
 
-Copy that folder anywhere and double-click `TeleNote.exe`. The deployment was verified by launching
-the app with `PATH` restricted to `C:\Windows\System32;C:\Windows` – no Qt installation visible – and
-creating/editing notes successfully.
+The script does not crop, recolour, add effects to or redraw the master.
 
-Add `-Zip` to also create `dist/TeleNote-1.0.0-win64.zip`.
+## Data, privacy and backups
 
----
+ModernNotes has no account, telemetry, network dependency or cloud sync. Notes are
+stored in a local SQLite database:
 
-## Run the tests
+- Windows: `%APPDATA%\ModernNotes\ModernNotes\notes.db`
+- Linux: `~/.local/share/ModernNotes/ModernNotes/notes.db`
 
-```powershell
-$env:PATH = "C:\msys64\mingw64\bin;C:\msys64\usr\bin;$env:PATH"
-$env:QT_QPA_PLATFORM = "offscreen"
+The database uses WAL journaling, foreign keys and transactional schema migrations.
+Notes store both rendered HTML and plain text, so search and previews do not need to
+parse HTML. Deleting a folder keeps its notes and clears their folder assignment.
 
-ctest --test-dir build --output-on-failure
-# or: .\build\telenote_tests.exe
-```
+Existing **TeleNote 1.0** profiles are imported once at startup if no ModernNotes
+profile exists. The migration copies the old data directory and settings without
+deleting the originals.
 
-Result on the verified build:
-
-```text
-Totals: 16 passed, 0 failed, 0 skipped, 0 blacklisted.
-```
-
-The suite covers:
-
-- Persian digits, Jalali short/full dates, relative labels and file sizes.
-- Persian text normalisation (Arabic/Persian forms, ZWNJ, diacritics) and `LIKE` escaping.
-- Database creation, schema versioning/migration to v2 and backup-file validation.
-- Note CRUD, search, favourites, archive, trash, permanent delete and empty trash.
-- Folder CRUD, duplicate-name rejection, recolouring, note counts and safe folder deletion.
-- Rich-text commands: bold, italic, underline, strike-through, headings, alignment, lists,
-  text colour, highlight, clear formatting and state reporting.
-- TXT/Markdown/PDF export, suggested file names, Markdown + TXT import and UTF-8/BOM round trips.
-- Database backup, restore and safety behaviour.
-- Language loading, English fallback, Persian/German/Arabic switching and RTL state.
-- Every language paired with every calendar, with non-empty localized dates, month and weekday
-  names and unchanged UTC timestamps.
-- Relative-time plural forms for Arabic, Russian and Polish, plus an unresolved-placeholder check
-  across all 26 languages.
-- Number formatting, numbering systems, calendar switching and a check that stored UTC
-  timestamps are unchanged by display settings.
-
-### Manual UI validation performed
-
-The real executable was driven with mouse/keyboard automation and screenshots, and the SQLite file
-was inspected after each step:
-
-- Fresh launch, empty states, dark theme, responsive three-pane layout.
-- Create note (button and `Ctrl+N`), type Persian/English text, autosave and `Ctrl+S`.
-- Bold/underline via `Ctrl+B` / `Ctrl+U`; formatted HTML confirmed in the database.
-- Search via `Ctrl+F`, favourite toggle, archive, move to trash, restore from trash.
-- Folder creation, folder navigation, light/dark theme switching and persistence.
-- Settings dialog (after the layout fix shown below), save-status toast, editor overflow menu.
-- Language switching between English, Persian, German and Arabic; RTL/LTR layout changes; all four
-  localization sections and their live previews; calendar, numbering-system, time-zone and week
-  settings; JSON/QM loading in the test suite.
-- An offscreen launch matrix covering all 26 languages, each paired with a calendar and numbering
-  system, completed with no Qt warnings or missing-glyph fragments. CJK, Devanagari/Bengali, Thai
-  and Arabic/Persian text were inspected in rendered screenshots.
-
-> Fix applied during validation: the settings dialog originally overflowed the 600 px window and
-> its switch indicators overlapped the labels. The dialog now caps its height to the window, scrolls
-> internally, and right-aligns labels in RTL.
-
----
-
-## Localization and calendars
-
-Settings are split into four sections, each with a live preview:
-
-1. **Language** – 26 languages, native names, searchable picker, coverage percentage, English
-   fallback. English is the default on first launch; the choice is persisted.
-2. **Region and numbers** – region, numbering system (Western, Persian, Arabic-Indic), separators,
-   grouping, currency and a formatted-number preview.
-3. **Calendar** – Gregorian, Solar Hijri, Islamic, Islamic Civil, Hebrew, Chinese, Japanese,
-   Buddhist and Indian National, with month/weekday names for the selected calendar.
-4. **Date and time** – short/long date style, 12/24-hour clock, seconds, time zone, first day of
-   week and ISO 8601/regional week numbering.
-
-The layout direction follows the **language**, not the region or calendar. Persian, Arabic, Hebrew
-and Urdu set RTL layout mirroring while leaving mixed-direction note content intact. Calendar and
-time-zone changes affect formatting only: every note keeps its stored UTC timestamp.
-
-Region names are localized through ICU (`uloc_getDisplayCountry`) using the selected UI language,
-with Qt as a fallback. Vazirmatn covers Latin, Arabic and Persian; at startup TeleNote registers the
-system CJK, Devanagari/Bengali and Thai fonts when present so those scripts render correctly on
-Windows. No additional font data is redistributed. On a minimal Linux installation without Noto CJK
-or Indic fonts, install the distribution's font packages.
-
-Translation files are generated from `translations/catalog.json` by
-`scripts/build_translations.py`. See [docs/LOCALIZATION.md](docs/LOCALIZATION.md) for the full
-design, the language list and the contribution workflow.
-
----
+Use **Settings → Database** to create a backup, or restore a validated backup. The
+uninstaller removes the application files but leaves notes, settings and backups in
+the user application-data directory. The database is not encrypted and has no password
+lock; protect it with operating-system account security and full-disk encryption if
+needed.
 
 ## Keyboard shortcuts
 
@@ -303,102 +363,118 @@ design, the language list and the contribution workflow.
 | `Ctrl+B` | Bold |
 | `Ctrl+I` | Italic |
 | `Ctrl+U` | Underline |
-| `Esc` | Close the mobile editor / dialogs |
+| `Esc` | Close the mobile editor or a dialog |
 
-The in-app “کلیدهای میان‌بر” dialog lists the same shortcuts.
+The in-app shortcuts dialog lists the same bindings.
 
----
+## Project structure
 
-## Data storage
+```text
+ModernNotes/
+├── CMakeLists.txt              # build, install and CPack configuration
+├── README.md
+├── CONTRIBUTING.md, SECURITY.md, SUPPORT.md, CODE_OF_CONDUCT.md
+├── LICENSE                     # MIT
+├── THIRD_PARTY_NOTICES.md
+├── .github/
+│   ├── workflows/ci.yml        # build and test on Linux and Windows
+│   ├── workflows/release.yml   # tag-only release artifacts
+│   ├── RELEASE_NOTES_TEMPLATE.md
+│   └── ISSUE_TEMPLATE/, PULL_REQUEST_TEMPLATE.md
+├── packaging/windows/          # Inno Setup definition
+├── scripts/
+│   ├── deploy.ps1              # Release build + portable deployment
+│   ├── build_installer.ps1     # deploy + Inno Setup
+│   ├── build_appimage.sh       # AppDir + AppImage via linuxdeploy
+│   ├── build_packages.sh       # CPack .deb and .rpm
+│   ├── build_translations.py   # catalog → QM/TS/coverage
+│   └── generate_icons.py       # master JPEG → ICO/PNG derivatives
+├── translations/catalog.json   # translation source of truth
+├── src/
+│   ├── main.cpp                # startup, identity, fonts, database bootstrap
+│   ├── controllers/            # application and editor controllers
+│   ├── database/               # DatabaseManager and repositories
+│   ├── localization/           # language, region, calendar and number formatting
+│   ├── models/                 # Note, Folder and list models
+│   ├── services/               # settings, import, export, backup, rich text
+│   └── utils/
+├── qml/                        # Main.qml, Theme.qml and UI components
+├── resources/
+│   ├── fonts/                  # Vazirmatn + OFL licence
+│   ├── icons/                  # authoritative master and generated PNGs
+│   ├── i18n/                   # generated QM files and coverage
+│   ├── win/                    # ICO and Windows version resource
+│   └── linux/                  # desktop entry and hicolor icons
+├── tests/test_modernnotes.cpp  # Qt Test suite
+└── docs/                       # architecture, localization notes and screenshots
+```
 
-- Default database: `%APPDATA%\TeleNote\TeleNote\notes.db` (Qt `AppDataLocation`).
-- Schema v2: `notes`, `folders`, `app_meta` plus indexes on modification/creation time, state and
-  folder. Migrations run automatically and are transactional; the current version is stored in
-  `app_meta` and `PRAGMA user_version`.
-- SQLite runs with `foreign_keys=ON`, `journal_mode=WAL` and `synchronous=NORMAL`.
-- Notes store both HTML and plain text, so search and previews never need to parse HTML.
-- Deleting a folder keeps its notes (`ON DELETE SET NULL`).
-- For isolated tests the environment variable `MN_DATABASE_PATH` overrides the database location.
+QML presents state and forwards user intents to `ApplicationController` and
+`NoteEditorController`. Persistence, filtering, formatting and file operations live in
+C++ services and repositories.
 
----
+## Roadmap and limitations
 
-## Implemented features
+ModernNotes 1.0.0 is the current release. The following items are not commitments, but
+they describe the known gaps:
 
-**Notes:** create, edit, autosave, manual save, rename via title, favourite, archive, move between
-folders, trash, restore, delete permanently, empty trash.
+**Next**
 
-**Editor:** bold, italic, underline, strikethrough, H1/H2/H3, bullet list, numbered list,
-RTL/center/LTR alignment, text colour palette, highlight palette, clear formatting, undo/redo,
-word/character count, localized last-modified timestamp, save-state indicator.
+- Code-sign the Windows installer so SmartScreen can verify the publisher.
+- Smoke-test Linux artifacts on current Debian/Ubuntu and Fedora releases.
+- Add a reproducible Flatpak build if there is enough distribution demand.
 
-**Organisation:** search in titles and content, sort by last modified / created date (both
-directions), card/list view, folders with colours and counts, archive/favourites/recent/trash views.
+**Under consideration**
 
-**Desktop UX:** collapsible sidebar, responsive widths, dynamic RTL/LTR layout, localized digits and
-dates, nine calendars, dark/light themes, settings, confirmation dialogs, toasts, empty states,
-tooltips, keyboard shortcuts.
+- Optional database encryption or a password lock.
+- Optional sync or export to a user-controlled folder.
+- Richer editor blocks such as checklists, tables and embedded images.
 
-**Files:** export TXT/Markdown/PDF, import multiple TXT/Markdown files, database backup and restore.
+**Current limitations**
 
----
-
-## Known limitations
-
-- The editor intentionally focuses on the requested text formatting; it does not embed images,
-  tables, drawings or checklists.
-- Search is normalised `LIKE` matching, not fuzzy search or SQLite FTS; there is no result ranking.
-- Notes are stored unencrypted in the local SQLite file. There is no password lock and no sync.
-- Only one window is supported; notes are not draggable between folders (use the move dialog).
-- Markdown support follows Qt’s Markdown reader/writer; uncommon extensions may not round-trip.
-- PDF export uses `QTextDocument::print` with A4 defaults; very complex documents may paginate
-  differently from the editor.
-- Undo history belongs to the current editor session and is not persisted after restart.
-- Qt’s own standard dialogs/menus may use English strings because Qt translation catalogs are not
-  bundled (`windeployqt --no-translations`); TeleNote’s own UI is translated.
-- Non-English catalogs were authored and reviewed string by string, but not by professional
-  translators. Native-speaker corrections are welcome; coverage is generated from the catalog rather
-  than assumed.
-- Calendar rendering relies on the ICU build shipped with the deployment. The nine calendar systems
-  are selectable and format through ICU, but no claim is made about every historical edge case.
-- The Linux build, `.desktop` file and hicolor icons are set up in CMake but have **not** been built
-  or verified on Linux by the maintainers.
-- The deployed folder is ~133 MB because it contains Qt, ICU and the QML runtime. It is fully
-  self-contained; trimming optional plugins (TLS, qmltooling, extra styles) is possible but not done
-  by the script.
-
----
-
-## Third-party licences and assets
-
-- **Vazirmatn** font by Saber Rastikerdar and contributors, SIL Open Font License 1.1.
-  The licence text is bundled at `resources/fonts/OFL.txt`.
-- **Qt 6** is used under the LGPLv3/GPLv3 terms of the Qt distribution installed on the build
-  machine. When redistributing the deployed folder, comply with the Qt licence that applies to your
-  build (dynamic linking and licence notice requirements).
-- **ICU** (International Components for Unicode) is linked for calendar formatting and is
-  redistributed as part of the portable folder under the Unicode License. See the ICU distribution
-  for the exact notice.
-- **TeleNote application icon** – original artwork created for this project. The editable master is
-  `resources/icons/telenote.svg`; PNG, ICO and Linux hicolor exports are generated from it by
-  `scripts/render_icons.ps1`. No third-party icon set is used.
-- **Screenshots** in `docs/screenshots/` show the application with sample notes created for testing.
-- **System fonts** (Microsoft YaHei/JhengHei, Yu Gothic, Malgun Gothic, Nirmala UI,
-  Leelawadee UI, Noto Sans CJK/Indic) are used at runtime when installed but are not
-  redistributed with TeleNote.
-
-The project's own source code is released under the [MIT License](LICENSE). Third-party
-components keep their own licenses as described above; the MIT License does not replace
-the Vazirmatn OFL, Qt, or ICU terms. The same notices are collected in
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
----
+- The editor does not embed images, tables, drawings or interactive checklists.
+- Search is normalized `LIKE` matching, not fuzzy search or SQLite FTS; there is no
+  relevance ranking.
+- The database is unencrypted, there is no password lock and no built-in sync.
+- Only one window is supported; notes are moved between folders with a dialog, not by
+  dragging.
+- Markdown support follows Qt's Markdown reader/writer; uncommon extensions may not
+  round-trip perfectly.
+- PDF export uses A4 defaults and may paginate very complex notes differently from the
+  editor. Undo history is not persisted across restarts.
+- Non-English catalogs have not been reviewed by professional translators.
+- Linux packages are built by CI but are not locally verified on the Windows
+  development machine. Please test on your distribution.
 
 ## Contributing
 
-Development setup, translation workflow, icon regeneration and the pull-request checklist are in
-[CONTRIBUTING.md](CONTRIBUTING.md). Please also read the [Code of Conduct](CODE_OF_CONDUCT.md) and
-the [Security Policy](SECURITY.md). Questions and support expectations are in
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup, code style, test
+expectations and the translation workflow. Translation changes go through
+`translations/catalog.json`; generated `.qm` and `.ts` files are build outputs.
+
+Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). Report security issues
+privately as described in [SECURITY.md](SECURITY.md); never attach a real `notes.db` or
+private note export to a public issue. Support expectations are in
 [SUPPORT.md](SUPPORT.md).
 
-- [Architecture notes](docs/ARCHITECTURE.md)
-- [Localization, region and calendar design](docs/LOCALIZATION.md)
+## License and acknowledgements
+
+ModernNotes source code is released under the [MIT License](LICENSE).
+Copyright © 2026 Ali Mirzaei.
+
+Third-party components keep their own licenses:
+
+- **Qt 6** — dynamically linked Qt runtime, used under the LGPLv3/GPLv3 terms of the
+  Qt build shipped with a release. The portable folder includes the corresponding Qt
+  runtime libraries; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **ICU** — calendar, territory and locale formatting, Unicode License.
+- **Vazirmatn** — bundled font by Saber Rastikerdar and contributors, SIL Open Font
+  License 1.1; the license text is at `resources/fonts/OFL.txt`.
+- **Inno Setup** — Windows installer compiler, used as a build tool.
+- **linuxdeploy and AppImage** — Linux packaging tools, used as build tools.
+- **System fonts** — Microsoft YaHei/JhengHei, Yu Gothic, Malgun Gothic, Nirmala UI,
+  Leelawadee UI and Noto CJK/Indic fonts are used only when already installed; they are
+  not redistributed.
+
+The application icon is the supplied ModernNotes artwork. The raster master is stored
+without modification; all packed sizes are generated exports of that master.

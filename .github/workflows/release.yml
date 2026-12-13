@@ -1,0 +1,188 @@
+name: Release
+
+# Releases are created only from version tags such as v1.0.0. Pushing to main,
+# opening a pull request or running ordinary CI never publishes a release.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    name: Windows x64 artifacts
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+      - name: Set up MSYS2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-qt6-base
+            mingw-w64-x86_64-qt6-declarative
+            mingw-w64-x86_64-qt6-tools
+            mingw-w64-x86_64-icu
+      - name: Install Qt translation catalogs
+        run: pacman -S --noconfirm mingw-w64-x86_64-qt6-translations
+      - name: Run the test suite
+        run: |
+          cmake -S . -B build-release -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH=C:/msys64/mingw64 \
+            -DMODERNNOTES_BUILD_TESTS=ON
+          cmake --build build-release --parallel 4
+          QT_QPA_PLATFORM=offscreen ctest --test-dir build-release --output-on-failure
+      - name: Install Inno Setup
+        shell: powershell
+        run: choco install innosetup --no-progress -y
+      - name: Build the portable folder, zip and installer
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass \
+            -File scripts/build_installer.ps1 \
+            -QtTranslationsDir C:/msys64/mingw64/share/qt6/translations \
+            -Zip
+      - name: Validate artifacts and generate checksums
+        shell: powershell
+        run: |
+          $cmake = Get-Content CMakeLists.txt -Raw
+          if ($cmake -notmatch 'project\(ModernNotes VERSION ([0-9]+\.[0-9]+\.[0-9]+)') {
+            throw "Could not read the project version from CMakeLists.txt."
+          }
+          $version = $Matches[1]
+          $zip = Get-ChildItem "dist\ModernNotes-$version-win64.zip" -ErrorAction SilentlyContinue
+          if (-not $zip) { throw "Missing release artifact: dist\ModernNotes-$version-win64.zip" }
+          $setup = "dist\ModernNotes-Setup-x64.exe"
+          if (-not (Test-Path $setup)) { throw "Missing release artifact: $setup" }
+          if ((Get-Item $setup).VersionInfo.FileVersion -notlike "$version*") {
+            throw "Installer version metadata does not match $version."
+          }
+          $files = @($setup, $zip.FullName)
+          $lines = foreach ($file in $files) {
+            $hash = (Get-FileHash -Algorithm SHA256 $file).Hash.ToLowerInvariant()
+            "$hash  $(Split-Path -Leaf $file)"
+          }
+          $lines | Set-Content -Path "dist\SHA256SUMS-windows.txt" -Encoding ascii
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64
+          if-no-files-found: error
+          path: |
+            dist/ModernNotes-Setup-x64.exe
+            dist/ModernNotes-*-win64.zip
+            dist/SHA256SUMS-windows.txt
+
+  linux:
+    name: Linux x86_64 artifacts
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+    steps:
+      - name: Install Git for checkout
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git
+      - name: Check out the repository
+        uses: actions/checkout@v4
+      - name: Install build and packaging dependencies
+        run: |
+          apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build curl file rpm desktop-file-utils \
+            qt6-base-dev qt6-declarative-dev qt6-tools-dev \
+            qt6-translations-l10n libicu-dev libgl1-mesa-dev
+      - name: Install linuxdeploy
+        run: |
+          curl -L --fail --retry 3 \
+            -o /usr/local/bin/linuxdeploy \
+            https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
+          curl -L --fail --retry 3 \
+            -o /usr/local/bin/linuxdeploy-plugin-qt \
+            https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage
+          chmod +x /usr/local/bin/linuxdeploy /usr/local/bin/linuxdeploy-plugin-qt
+      - name: Run the test suite
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          cmake -S . -B build-test -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DMODERNNOTES_BUILD_TESTS=ON
+          cmake --build build-test --parallel "$(nproc)"
+          ctest --test-dir build-test --output-on-failure
+      - name: Validate scripts and desktop entry
+        run: |
+          bash -n scripts/build_appimage.sh scripts/build_packages.sh
+          desktop-file-validate resources/linux/modernnotes.desktop
+      - name: Build the AppImage
+        run: bash scripts/build_appimage.sh
+      - name: Build .deb and .rpm packages
+        run: bash scripts/build_packages.sh
+      - name: Validate packages and collect checksums
+        run: |
+          mkdir -p dist
+          find build-linux-packages -maxdepth 1 -type f \
+            \( -name '*.deb' -o -name '*.rpm' \) -exec cp {} dist/ \;
+          test -x dist/ModernNotes-*.AppImage
+          dpkg-deb --info dist/*.deb
+          rpm -qip dist/*.rpm
+          cd dist
+          sha256sum ModernNotes-*.AppImage *.deb *.rpm > SHA256SUMS-linux.txt
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-x64
+          if-no-files-found: error
+          path: |
+            dist/ModernNotes-*.AppImage
+            dist/*.deb
+            dist/*.rpm
+            dist/SHA256SUMS-linux.txt
+
+  publish:
+    name: Publish GitHub release
+    needs: [windows, linux]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+      - name: Verify the tag matches the project version
+        run: |
+          version="$(sed -n 's/^project(ModernNotes VERSION \([0-9][0-9.]*\).*/\1/p' CMakeLists.txt)"
+          if [ -z "$version" ]; then
+            echo "Could not read the project version from CMakeLists.txt." >&2
+            exit 1
+          fi
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match version v${version}." >&2
+            exit 1
+          fi
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+      - name: Merge checksum files
+        run: |
+          cat release/SHA256SUMS-windows.txt release/SHA256SUMS-linux.txt > release/SHA256SUMS.txt
+          rm release/SHA256SUMS-windows.txt release/SHA256SUMS-linux.txt
+      - name: Publish the release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/*
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          draft: false
+          prerelease: false

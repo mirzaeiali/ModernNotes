@@ -1,4 +1,4 @@
-import TeleNote 1.0
+import ModernNotes 1.0
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -163,7 +163,7 @@ Dialog {
                         Layout.fillWidth: true
                         visible: localization.language !== "en"
                                  && localization.coverageFor(localization.language) < 99.9
-                        text: qsTrId("Missing strings fall back to English. You can help translate TeleNote on GitHub.")
+                        text: qsTrId("Missing strings fall back to English. You can help translate ModernNotes on GitHub.")
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontCaption
                         color: Theme.textFaint
@@ -724,7 +724,7 @@ Dialog {
 
                     Text {
                         Layout.fillWidth: true
-                        text: qsTrId("TeleNote version %1").arg(app.appVersion)
+                        text: qsTrId("ModernNotes version %1").arg(app.appVersion)
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontBody
                         color: Theme.text

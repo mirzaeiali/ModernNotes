@@ -1,4 +1,4 @@
-import TeleNote 1.0
+import ModernNotes 1.0
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -47,21 +47,16 @@ Rectangle {
             spacing: 10
             layoutDirection: localization.rtl ? Qt.RightToLeft : Qt.LeftToRight
 
-            Rectangle {
+            Image {
+                source: "qrc:/resources/icons/modernnotes-64.png"
+                sourceSize.width: 72
+                sourceSize.height: 72
                 width: 36
                 height: 36
-                radius: 11
-                color: Theme.accent
+                fillMode: Image.PreserveAspectFit
+                smooth: true
                 Layout.alignment: Qt.AlignVCenter
-
-                Text {
-                    anchors.centerIn: parent
-                    text: "T"
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 19
-                    font.weight: Theme.weightBold
-                    color: Theme.textOnAccent
-                }
+                Accessible.name: "ModernNotes"
             }
 
             ColumnLayout {
@@ -71,7 +66,7 @@ Rectangle {
                 Layout.alignment: Qt.AlignVCenter
 
                 Text {
-                    text: "TeleNote"
+                    text: "ModernNotes"
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontBodyLarge
                     font.weight: Theme.weightSemiBold

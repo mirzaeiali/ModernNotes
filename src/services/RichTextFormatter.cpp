@@ -407,7 +407,8 @@ double RichTextFormatter::headingPointSize(int level)
 RichTextState RichTextFormatter::stateAt(QTextDocument *document,
                                          int selectionStart,
                                          int selectionEnd,
-                                         int cursorPosition)
+                                         int cursorPosition,
+                                         bool rightToLeft)
 {
     RichTextState state;
     if (!document)
@@ -433,6 +434,9 @@ RichTextState RichTextFormatter::stateAt(QTextDocument *document,
     state.headingLevel = headingLevelForSize(pointSizeForBlock(block));
     state.listType = listTypeOfBlock(block);
 
+    // A block without an explicit alignment follows the document's base text
+    // direction. Report that direction as the active toolbar alignment so a
+    // fresh note in an LTR language shows "Align left" as checked.
     const Qt::Alignment alignment = block.blockFormat().alignment();
     if (alignment.testFlag(Qt::AlignHCenter))
         state.alignment = 1;
@@ -440,8 +444,12 @@ RichTextState RichTextFormatter::stateAt(QTextDocument *document,
         state.alignment = 3;
     else if (alignment.testFlag(Qt::AlignAbsolute) && alignment.testFlag(Qt::AlignLeft))
         state.alignment = 2;
-    else
+    else if (alignment.testFlag(Qt::AlignLeft) && !rightToLeft)
+        state.alignment = 2;
+    else if (alignment.testFlag(Qt::AlignRight))
         state.alignment = 0;
+    else
+        state.alignment = rightToLeft ? 0 : 2;
 
     return state;
 }

@@ -1,4 +1,4 @@
-import TeleNote 1.0
+import ModernNotes 1.0
 import QtQuick
 import QtQuick.Layouts
 

@@ -1028,7 +1028,7 @@ void LocalizationManager::applyTranslator()
 
     if (m_language != QStringLiteral("en")) {
         auto *translator = new QTranslator(this);
-        const QString path = QStringLiteral(":/resources/i18n/telenote_%1.qm").arg(m_language);
+        const QString path = QStringLiteral(":/resources/i18n/modernnotes_%1.qm").arg(m_language);
         if (translator->load(path)) {
             m_translator = translator;
             QCoreApplication::installTranslator(translator);

@@ -133,7 +133,7 @@ QVector<Note> NoteRepository::list(const NoteQuery &request, QString *error)
 
     QVector<Note> notes;
     if (!m_database || !m_database->isOpen()) {
-        assignError(error, TeleNote::trId("The database is not available."));
+        assignError(error, ModernNotes::trId("The database is not available."));
         return notes;
     }
 
@@ -156,7 +156,7 @@ QVector<Note> NoteRepository::list(const NoteQuery &request, QString *error)
 
     QSqlQuery query(m_database->database());
     if (!query.prepare(sql)) {
-        assignError(error, TeleNote::trId("Could not prepare the search: %1").arg(query.lastError().text()));
+        assignError(error, ModernNotes::trId("Could not prepare the search: %1").arg(query.lastError().text()));
         return notes;
     }
 
@@ -174,7 +174,7 @@ QVector<Note> NoteRepository::list(const NoteQuery &request, QString *error)
     }
 
     if (!query.exec()) {
-        assignError(error, TeleNote::trId("Could not read notes: %1").arg(query.lastError().text()));
+        assignError(error, ModernNotes::trId("Could not read notes: %1").arg(query.lastError().text()));
         return notes;
     }
 
@@ -189,9 +189,9 @@ bool NoteRepository::get(int id, Note *note, QString *error)
     if (error)
         error->clear();
     if (!note)
-        return assignError(error, TeleNote::trId("The destination is not valid."));
+        return assignError(error, ModernNotes::trId("The destination is not valid."));
     if (!m_database || !m_database->isOpen())
-        return assignError(error, TeleNote::trId("The database is not available."));
+        return assignError(error, ModernNotes::trId("The database is not available."));
 
     QSqlQuery query(m_database->database());
     query.prepare(QStringLiteral(
@@ -200,9 +200,9 @@ bool NoteRepository::get(int id, Note *note, QString *error)
     query.bindValue(QStringLiteral(":id"), id);
 
     if (!query.exec())
-        return assignError(error, TeleNote::trId("Could not read the note: %1").arg(query.lastError().text()));
+        return assignError(error, ModernNotes::trId("Could not read the note: %1").arg(query.lastError().text()));
     if (!query.next())
-        return assignError(error, TeleNote::trId("Note not found."));
+        return assignError(error, ModernNotes::trId("Note not found."));
 
     *note = noteFromQuery(query);
     return true;
@@ -213,7 +213,7 @@ int NoteRepository::create(int folderId, QString *error)
     if (error)
         error->clear();
     if (!m_database || !m_database->isOpen()) {
-        assignError(error, TeleNote::trId("The database is not available."));
+        assignError(error, ModernNotes::trId("The database is not available."));
         return -1;
     }
 
@@ -227,13 +227,13 @@ int NoteRepository::create(int folderId, QString *error)
     query.bindValue(QStringLiteral(":modified"), now);
 
     if (!query.exec()) {
-        assignError(error, TeleNote::trId("Could not create the note: %1").arg(query.lastError().text()));
+        assignError(error, ModernNotes::trId("Could not create the note: %1").arg(query.lastError().text()));
         return -1;
     }
 
     const int id = query.lastInsertId().toInt();
     if (id <= 0) {
-        assignError(error, TeleNote::trId("The new note ID was not returned."));
+        assignError(error, ModernNotes::trId("The new note ID was not returned."));
         return -1;
     }
     return id;
@@ -248,7 +248,7 @@ int NoteRepository::insertImported(const QString &title,
     if (error)
         error->clear();
     if (!m_database || !m_database->isOpen()) {
-        assignError(error, TeleNote::trId("The database is not available."));
+        assignError(error, ModernNotes::trId("The database is not available."));
         return -1;
     }
 
@@ -265,7 +265,7 @@ int NoteRepository::insertImported(const QString &title,
     query.bindValue(QStringLiteral(":modified"), now);
 
     if (!query.exec()) {
-        assignError(error, TeleNote::trId("Could not import the note: %1").arg(query.lastError().text()));
+        assignError(error, ModernNotes::trId("Could not import the note: %1").arg(query.lastError().text()));
         return -1;
     }
     return query.lastInsertId().toInt();
@@ -280,7 +280,7 @@ bool NoteRepository::updateContent(int id,
     if (error)
         error->clear();
     if (!m_database || !m_database->isOpen())
-        return assignError(error, TeleNote::trId("The database is not available."));
+        return assignError(error, ModernNotes::trId("The database is not available."));
 
     QSqlQuery query(m_database->database());
     query.prepare(QStringLiteral(
@@ -293,9 +293,9 @@ bool NoteRepository::updateContent(int id,
     query.bindValue(QStringLiteral(":id"), id);
 
     if (!query.exec())
-        return assignError(error, TeleNote::trId("Could not save the note: %1").arg(query.lastError().text()));
+        return assignError(error, ModernNotes::trId("Could not save the note: %1").arg(query.lastError().text()));
     if (query.numRowsAffected() == 0)
-        return assignError(error, TeleNote::trId("Note not found."));
+        return assignError(error, ModernNotes::trId("Note not found."));
     return true;
 }
 
@@ -304,7 +304,7 @@ bool NoteRepository::setBoolean(int id, const QString &column, bool value, QStri
     if (error)
         error->clear();
     if (!m_database || !m_database->isOpen())
-        return assignError(error, TeleNote::trId("The database is not available."));
+        return assignError(error, ModernNotes::trId("The database is not available."));
 
     QSqlQuery query(m_database->database());
     query.prepare(QStringLiteral("UPDATE notes SET %1 = :value WHERE id = :id").arg(column));
@@ -312,9 +312,9 @@ bool NoteRepository::setBoolean(int id, const QString &column, bool value, QStri
     query.bindValue(QStringLiteral(":id"), id);
 
     if (!query.exec())
-        return assignError(error, TeleNote::trId("Could not update the note: %1").arg(query.lastError().text()));
+        return assignError(error, ModernNotes::trId("Could not update the note: %1").arg(query.lastError().text()));
     if (query.numRowsAffected() == 0)
-        return assignError(error, TeleNote::trId("Note not found."));
+        return assignError(error, ModernNotes::trId("Note not found."));
     return true;
 }
 
@@ -333,7 +333,7 @@ bool NoteRepository::setTrashed(int id, bool trashed, QString *error)
     if (error)
         error->clear();
     if (!m_database || !m_database->isOpen())
-        return assignError(error, TeleNote::trId("The database is not available."));
+        return assignError(error, ModernNotes::trId("The database is not available."));
 
     QSqlQuery query(m_database->database());
     query.prepare(QStringLiteral(
@@ -344,9 +344,9 @@ bool NoteRepository::setTrashed(int id, bool trashed, QString *error)
     query.bindValue(QStringLiteral(":id"), id);
 
     if (!query.exec())
-        return assignError(error, TeleNote::trId("Could not update the trash: %1").arg(query.lastError().text()));
+        return assignError(error, ModernNotes::trId("Could not update the trash: %1").arg(query.lastError().text()));
     if (query.numRowsAffected() == 0)
-        return assignError(error, TeleNote::trId("Note not found."));
+        return assignError(error, ModernNotes::trId("Note not found."));
     return true;
 }
 
@@ -355,7 +355,7 @@ bool NoteRepository::moveToFolder(int id, int folderId, QString *error)
     if (error)
         error->clear();
     if (!m_database || !m_database->isOpen())
-        return assignError(error, TeleNote::trId("The database is not available."));
+        return assignError(error, ModernNotes::trId("The database is not available."));
 
     QSqlQuery query(m_database->database());
     query.prepare(QStringLiteral("UPDATE notes SET folder_id = :folder WHERE id = :id"));
@@ -363,9 +363,9 @@ bool NoteRepository::moveToFolder(int id, int folderId, QString *error)
     query.bindValue(QStringLiteral(":id"), id);
 
     if (!query.exec())
-        return assignError(error, TeleNote::trId("Could not move the note: %1").arg(query.lastError().text()));
+        return assignError(error, ModernNotes::trId("Could not move the note: %1").arg(query.lastError().text()));
     if (query.numRowsAffected() == 0)
-        return assignError(error, TeleNote::trId("Note not found."));
+        return assignError(error, ModernNotes::trId("Note not found."));
     return true;
 }
 
@@ -374,16 +374,16 @@ bool NoteRepository::deletePermanently(int id, QString *error)
     if (error)
         error->clear();
     if (!m_database || !m_database->isOpen())
-        return assignError(error, TeleNote::trId("The database is not available."));
+        return assignError(error, ModernNotes::trId("The database is not available."));
 
     QSqlQuery query(m_database->database());
     query.prepare(QStringLiteral("DELETE FROM notes WHERE id = :id AND is_trashed = 1"));
     query.bindValue(QStringLiteral(":id"), id);
 
     if (!query.exec())
-        return assignError(error, TeleNote::trId("Could not permanently delete: %1").arg(query.lastError().text()));
+        return assignError(error, ModernNotes::trId("Could not permanently delete: %1").arg(query.lastError().text()));
     if (query.numRowsAffected() == 0)
-        return assignError(error, TeleNote::trId("The note was not found in the trash."));
+        return assignError(error, ModernNotes::trId("The note was not found in the trash."));
     return true;
 }
 
@@ -392,13 +392,13 @@ int NoteRepository::emptyTrash(QString *error)
     if (error)
         error->clear();
     if (!m_database || !m_database->isOpen()) {
-        assignError(error, TeleNote::trId("The database is not available."));
+        assignError(error, ModernNotes::trId("The database is not available."));
         return -1;
     }
 
     QSqlQuery query(m_database->database());
     if (!query.exec(QStringLiteral("DELETE FROM notes WHERE is_trashed = 1"))) {
-        assignError(error, TeleNote::trId("Could not empty the trash: %1").arg(query.lastError().text()));
+        assignError(error, ModernNotes::trId("Could not empty the trash: %1").arg(query.lastError().text()));
         return -1;
     }
     return query.numRowsAffected();
@@ -410,7 +410,7 @@ NoteCounts NoteRepository::counts(QString *error)
         error->clear();
     NoteCounts result;
     if (!m_database || !m_database->isOpen()) {
-        assignError(error, TeleNote::trId("The database is not available."));
+        assignError(error, ModernNotes::trId("The database is not available."));
         return result;
     }
 
@@ -427,7 +427,7 @@ NoteCounts NoteRepository::counts(QString *error)
                     QDateTime::currentDateTimeUtc().addDays(-7).toString(Qt::ISODateWithMs));
 
     if (!query.exec() || !query.next()) {
-        assignError(error, TeleNote::trId("Could not count notes: %1").arg(query.lastError().text()));
+        assignError(error, ModernNotes::trId("Could not count notes: %1").arg(query.lastError().text()));
         return result;
     }
 
@@ -445,7 +445,7 @@ QHash<int, int> NoteRepository::folderCounts(QString *error)
         error->clear();
     QHash<int, int> result;
     if (!m_database || !m_database->isOpen()) {
-        assignError(error, TeleNote::trId("The database is not available."));
+        assignError(error, ModernNotes::trId("The database is not available."));
         return result;
     }
 
@@ -453,7 +453,7 @@ QHash<int, int> NoteRepository::folderCounts(QString *error)
     if (!query.exec(QStringLiteral(
             "SELECT folder_id, COUNT(*) FROM notes "
             "WHERE folder_id IS NOT NULL AND is_trashed = 0 AND is_archived = 0 GROUP BY folder_id"))) {
-        assignError(error, TeleNote::trId("Could not count folders: %1").arg(query.lastError().text()));
+        assignError(error, ModernNotes::trId("Could not count folders: %1").arg(query.lastError().text()));
         return result;
     }
 

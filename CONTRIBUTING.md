@@ -1,6 +1,6 @@
-# Contributing to TeleNote
+# Contributing to ModernNotes
 
-Thank you for taking the time to improve TeleNote. This document explains how to
+Thank you for taking the time to improve ModernNotes. This document explains how to
 set up the project, run the tests, add translations and prepare a pull request.
 
 By participating you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
@@ -18,7 +18,7 @@ By participating you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Development setup
 
-TeleNote is a C++17 / Qt 6 / QML application built with CMake and Ninja. The
+ModernNotes is a C++17 / Qt 6 / QML application built with CMake and Ninja. The
 verified environment is Windows 11 with Qt 6.12.1 and MinGW-w64 GCC 16.2.0 from
 MSYS2.
 
@@ -36,7 +36,7 @@ cmake --build build --parallel 4
 Run the application with the Qt `bin` directory on `PATH`:
 
 ```powershell
-.\build\TeleNote.exe
+.\build\ModernNotes.exe
 ```
 
 Run the automated tests:
@@ -84,7 +84,7 @@ In C++:
 ```cpp
 showToast(QStringLiteral("success"), trText("Note saved."));
 // or, when a QString is required:
-const QString label = TeleNote::trId("Note saved.");
+const QString label = ModernNotes::trId("Note saved.");
 ```
 
 Use the complete English sentence as the stable ID. Do not change an existing ID
@@ -124,16 +124,31 @@ do not mark a language complete unless its map really contains the keys.
 
 ## Icons and visual assets
 
-The editable master icon is `resources/icons/telenote.svg`. The PNG and ICO
-files are generated from it:
+The official artwork is the supplied raster master,
+`resources/icons/modernnotes-master.jpg`. It is stored with its original bytes and
+must not be redesigned, recoloured, cropped or retouched. All distributed PNG and
+ICO files are generated from it with Pillow's Lanczos resampling:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts/render_icons.ps1
+python scripts/generate_icons.py
 ```
 
-This requires MSYS2 Qt 6 (`Qt6Svg`), `pkg-config`, `g++` and Python with Pillow.
-The script regenerates the PNG sizes, the Windows multi-size ICO and the Linux
-hicolor theme files. Do not edit generated PNGs or the ICO by hand.
+The script regenerates the application PNGs, the Windows multi-size ICO and the
+Linux hicolor theme files. It requires Python 3 with Pillow. Do not edit generated
+PNGs or the ICO by hand, and do not add alternative artwork.
+
+## Packaging
+
+The release scripts are documented in the README. In short:
+
+- `scripts/deploy.ps1` builds and stages the portable Windows folder.
+- `scripts/build_installer.ps1` stages the folder and compiles the Inno Setup
+  installer.
+- `scripts/build_appimage.sh` builds the AppImage with linuxdeploy.
+- `scripts/build_packages.sh` builds the Debian and RPM packages with CPack.
+
+Do not commit generated installers, packages, build trees or local databases.
+Release artifacts are built and published only by the tag workflow.
 
 ## Pull request checklist
 

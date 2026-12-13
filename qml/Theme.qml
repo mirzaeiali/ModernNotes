@@ -1,4 +1,4 @@
-// Single source of truth for the TeleNote design system.
+// Single source of truth for the ModernNotes design system.
 //
 // This file is registered as the "Theme" QML singleton from main.cpp. Every
 // colour, radius, spacing step, typography size and animation duration used in
