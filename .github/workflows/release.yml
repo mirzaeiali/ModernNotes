@@ -6,6 +6,7 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -35,10 +36,7 @@ jobs:
             mingw-w64-x86_64-gcc
             mingw-w64-x86_64-qt6-base
             mingw-w64-x86_64-qt6-declarative
-            mingw-w64-x86_64-qt6-tools
             mingw-w64-x86_64-icu
-      - name: Install Qt translation catalogs
-        run: pacman -S --noconfirm mingw-w64-x86_64-qt6-translations
       - name: Run the test suite
         run: |
           cmake -S . -B build-release -G Ninja \
@@ -54,7 +52,6 @@ jobs:
         run: |
           powershell -NoProfile -ExecutionPolicy Bypass \
             -File scripts/build_installer.ps1 \
-            -QtTranslationsDir C:/msys64/mingw64/share/qt6/translations \
             -Zip
       - name: Validate artifacts and generate checksums
         shell: powershell
@@ -101,9 +98,15 @@ jobs:
       - name: Install build and packaging dependencies
         run: |
           apt-get install -y --no-install-recommends \
-            build-essential cmake ninja-build curl file rpm desktop-file-utils \
+            build-essential cmake ninja-build curl file rpm dpkg-dev desktop-file-utils \
             qt6-base-dev qt6-declarative-dev qt6-tools-dev \
-            qt6-translations-l10n libicu-dev libgl1-mesa-dev
+            qt6-translations-l10n libicu-dev libgl1-mesa-dev \
+            libxcb-cursor0 libxkbcommon-x11-0 \
+            qml6-module-qtcore qml6-module-qtqml qml6-module-qtqml-models \
+            qml6-module-qtqml-workerscript qml6-module-qtquick \
+            qml6-module-qtquick-controls qml6-module-qtquick-dialogs \
+            qml6-module-qtquick-layouts qml6-module-qtquick-templates \
+            qml6-module-qtquick-window libqt6sql6-sqlite qt6-qpa-plugins
       - name: Install linuxdeploy
         run: |
           curl -L --fail --retry 3 \
@@ -153,6 +156,7 @@ jobs:
 
   publish:
     name: Publish GitHub release
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     needs: [windows, linux]
     runs-on: ubuntu-24.04
     steps:

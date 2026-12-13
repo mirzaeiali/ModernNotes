@@ -172,9 +172,17 @@ if(UNIX AND NOT APPLE)
     set(CPACK_DEBIAN_PACKAGE_PRIORITY "optional")
     set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
     set(CPACK_DEBIAN_FILE_NAME "DEB-DEFAULT")
+    # The QML imports and the SQLite driver are loaded at runtime, so neither
+    # dpkg-shlibdeps nor rpm's autoreqprov can discover them. Declare them
+    # explicitly; the linked Qt libraries are still added automatically.
+    set(CPACK_DEBIAN_PACKAGE_DEPENDS
+        "qml6-module-qtcore, qml6-module-qtqml, qml6-module-qtqml-models, qml6-module-qtqml-workerscript, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-dialogs, qml6-module-qtquick-layouts, qml6-module-qtquick-templates, qml6-module-qtquick-window, libqt6sql6-sqlite, qt6-qpa-plugins")
     set(CPACK_RPM_PACKAGE_LICENSE "MIT")
     set(CPACK_RPM_PACKAGE_GROUP "Applications/Editors")
     set(CPACK_RPM_PACKAGE_AUTOREQPROV ON)
+    # Fedora/RHEL package names for the same runtime-only dependencies.
+    set(CPACK_RPM_PACKAGE_REQUIRES
+        "qt6-qtdeclarative >= 6.5, qt6-qtquickcontrols2 >= 6.5, qt6-qtbase-sqlite")
     set(CPACK_RPM_FILE_NAME "RPM-DEFAULT")
 endif()
 include(CPack)
