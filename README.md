@@ -164,7 +164,7 @@ Release artifacts are produced by the tag-only workflow in
 [`.github/workflows/release.yml`](.github/workflows/release.yml). A release tag must
 be exactly `v<version>` where `<version>` matches the CMake project version. Ordinary
 commits, pull requests and manual workflow runs never publish a release. Download the
-files from the [Releases page](../../releases); the examples below use version 1.0.0.
+files from the [Releases page](../../releases); the examples below use version 1.0.1.
 
 ### Verify downloads
 
@@ -194,7 +194,7 @@ tested; Windows 10 x64 is expected to work but was not run here.
 4. Uninstall from **Settings → Apps → Installed apps** or the Start Menu uninstall
    entry. Notes and settings remain in `%APPDATA%`.
 
-For a portable copy, download `ModernNotes-1.0.0-win64.zip`, extract the **entire**
+For a portable copy, download `ModernNotes-1.0.1-win64.zip`, extract the **entire**
 ZIP to a folder, then run `ModernNotes.exe` from that folder. No Qt, MinGW, MSYS2 or
 ICU installation is required on the target machine. Do not launch the executable
 directly from the ZIP viewer: Windows extracts only that file and the runtime DLLs
@@ -207,15 +207,15 @@ distribution's Qt 6 runtime; the AppImage bundles Qt and QML.
 
 ```bash
 # AppImage - self-contained, tested on Debian 13
-chmod +x ModernNotes-1.0.0-x86_64.AppImage
-./ModernNotes-1.0.0-x86_64.AppImage
+chmod +x ModernNotes-1.0.1-x86_64.AppImage
+./ModernNotes-1.0.1-x86_64.AppImage
 
 # Debian 13 (trixie) - tested
-sudo apt install ./ModernNotes-1.0.0-linux-amd64.deb
+sudo apt install ./ModernNotes-1.0.1-linux-amd64.deb
 ModernNotes
 
 # Fedora 43 - tested
-sudo dnf install ./ModernNotes-1.0.0-linux-x86_64.rpm
+sudo dnf install ./ModernNotes-1.0.1-linux-x86_64.rpm
 ModernNotes
 ```
 
@@ -225,7 +225,7 @@ the launcher reports `No suitable fusermount binary found`. Run the AppImage
 with its extraction fallback instead, which needs no FUSE:
 
 ```bash
-./ModernNotes-1.0.0-x86_64.AppImage --appimage-extract-and-run
+./ModernNotes-1.0.1-x86_64.AppImage --appimage-extract-and-run
 ```
 
 The app starts and stores notes exactly the same way in both modes.
@@ -506,7 +506,7 @@ C++ services and repositories.
 
 ## Roadmap and limitations
 
-ModernNotes 1.0.0 is the current release. The following items are not commitments, but
+ModernNotes 1.0.1 is the current release. The following items are not commitments, but
 they describe the known gaps:
 
 **Next**

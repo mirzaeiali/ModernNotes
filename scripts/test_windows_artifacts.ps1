@@ -17,7 +17,7 @@
     powershell -ExecutionPolicy Bypass -File scripts\test_windows_artifacts.ps1
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File scripts\test_windows_artifacts.ps1 -Zip dist\ModernNotes-1.0.0-win64.zip -Setup dist\ModernNotes-Setup-x64.exe
+    powershell -ExecutionPolicy Bypass -File scripts\test_windows_artifacts.ps1 -Zip dist\ModernNotes-1.0.1-win64.zip -Setup dist\ModernNotes-Setup-x64.exe
 #>
 param(
     [string]$Zip = "",

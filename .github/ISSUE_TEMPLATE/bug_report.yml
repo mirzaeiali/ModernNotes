@@ -13,7 +13,7 @@ body:
     attributes:
       label: ModernNotes version
       description: Shown in Settings → About.
-      placeholder: "1.0.0"
+      placeholder: "1.0.1"
     validations:
       required: true
   - type: dropdown

@@ -1,6 +1,6 @@
 name: Release
 
-# Releases are created only from version tags such as v1.0.0. Pushing to main,
+# Releases are created only from version tags such as v1.0.1. Pushing to main,
 # opening a pull request or running ordinary CI never publishes a release.
 # workflow_dispatch builds and tests the artifacts but never publishes them.
 on:

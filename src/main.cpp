@@ -182,7 +182,7 @@ int main(int argc, char *argv[])
     QGuiApplication::setOrganizationName(QStringLiteral("ModernNotes"));
     QGuiApplication::setApplicationName(QStringLiteral("ModernNotes"));
     QGuiApplication::setApplicationDisplayName(QStringLiteral("ModernNotes"));
-    QGuiApplication::setApplicationVersion(QStringLiteral("1.0.0"));
+    QGuiApplication::setApplicationVersion(QStringLiteral("1.0.1"));
 #ifdef Q_OS_LINUX
     QGuiApplication::setDesktopFileName(QStringLiteral("modernnotes"));
 #endif
