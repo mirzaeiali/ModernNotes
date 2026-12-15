@@ -175,14 +175,29 @@ if(UNIX AND NOT APPLE)
     # The QML imports and the SQLite driver are loaded at runtime, so neither
     # dpkg-shlibdeps nor rpm's autoreqprov can discover them. Declare them
     # explicitly; the linked Qt libraries are still added automatically.
+    #
+    # The application imports QtCore, QtQml, QtQuick, QtQuick.Controls,
+    # QtQuick.Dialogs, QtQuick.Layouts and QtQuick.Shapes. Controls pulls the
+    # Templates/Window/Shapes modules transitively, but every module the QML
+    # engine loads directly is listed here so a future dependency trim cannot
+    # remove it silently.
     set(CPACK_DEBIAN_PACKAGE_DEPENDS
-        "qml6-module-qtcore, qml6-module-qtqml, qml6-module-qtqml-models, qml6-module-qtqml-workerscript, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-dialogs, qml6-module-qtquick-layouts, qml6-module-qtquick-templates, qml6-module-qtquick-window, libqt6sql6-sqlite, qt6-qpa-plugins")
+        "qml6-module-qtcore, qml6-module-qtqml, qml6-module-qtqml-models, qml6-module-qtqml-workerscript, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-dialogs, qml6-module-qtquick-layouts, qml6-module-qtquick-shapes, qml6-module-qtquick-templates, qml6-module-qtquick-window, qml6-module-qt-labs-folderlistmodel, libqt6sql6-sqlite, qt6-qpa-plugins")
+    # The XCB platform plugin is required on X11. The Wayland plugin is
+    # recommended so the package also works natively on Wayland desktops.
+    set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "qt6-wayland")
     set(CPACK_RPM_PACKAGE_LICENSE "MIT")
     set(CPACK_RPM_PACKAGE_GROUP "Applications/Editors")
     set(CPACK_RPM_PACKAGE_AUTOREQPROV ON)
-    # Fedora/RHEL package names for the same runtime-only dependencies.
+    # Fedora package names for the same runtime-only dependencies. Unlike
+    # Debian, Fedora ships QtQuick.Controls, Dialogs, Layouts and Shapes as part
+    # of qt6-qtdeclarative, and the SQLite driver inside qt6-qtbase; there are no
+    # qt6-qtquickcontrols2 or qt6-qtbase-sqlite packages. The linked libraries
+    # also add qt6-qtbase automatically, and qt6-qtbase-gui owns the platform
+    # plugins, so both are declared explicitly.
     set(CPACK_RPM_PACKAGE_REQUIRES
-        "qt6-qtdeclarative >= 6.5, qt6-qtquickcontrols2 >= 6.5, qt6-qtbase-sqlite")
+        "qt6-qtbase >= 6.5, qt6-qtbase-gui >= 6.5, qt6-qtdeclarative >= 6.5")
+    set(CPACK_RPM_PACKAGE_SUGGESTS "qt6-qtwayland")
     set(CPACK_RPM_FILE_NAME "RPM-DEFAULT")
 endif()
 include(CPack)

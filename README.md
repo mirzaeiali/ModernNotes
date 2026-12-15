@@ -92,12 +92,29 @@ interface; the same screens are available in the other 25 languages.
 
 ## Platform support
 
-| Platform | Status | Distribution |
+### Tested
+
+| Platform | Artifacts | Test evidence |
 | --- | --- | --- |
-| Windows 11 x64 | Built and tested | `ModernNotes-Setup-x64.exe` installer and portable zip |
-| Windows 10 x64 | Expected to work, not tested here | Same installer and portable zip |
-| Linux x86_64 | Build target, not tested locally | AppImage, `.deb` and `.rpm` via the release workflow |
-| macOS | Not an official target | No package or support commitment |
+| Windows 11 x64 | Installer and portable ZIP | Built and smoke-tested, including install, launch, database and uninstall |
+| Debian 13 (trixie) x86_64 | AppImage and `.deb` | Built on a clean VM; launched headlessly and under X11; SQLite integrity checked; package installed and removed |
+| Fedora 43 x86_64 | `.rpm` | Built on a clean VM; launched headlessly and under X11; SQLite integrity checked; package installed and removed |
+
+### Supported but not tested
+
+| Platform | Artifacts | Notes |
+| --- | --- | --- |
+| Windows 10 x64 | Installer and portable ZIP | Same payload as Windows 11; expected to work but not run here |
+| Other glibc-compatible x86_64 Linux distributions | AppImage | Bundles Qt and QML, but inherits the Debian 13 glibc baseline; only Debian 13 was tested |
+
+### Not supported by the prebuilt packages
+
+- Ubuntu 24.04, Debian 12 and other releases with Qt 6.4 or older cannot install the
+  `.deb` built for Debian 13: its metadata requires Qt 6.8.2, ICU 76 and libstdc++ 14.
+  Use the AppImage if its glibc baseline is met, or rebuild the package on that release.
+- `.rpm` packages built for Fedora 43 require Fedora 43-era Qt 6.10 and ICU 77. Other
+  Fedora/RHEL releases should use the AppImage if compatible or rebuild there.
+- macOS and 32-bit x86 are not official targets.
 
 The Windows installer is per-user by default and installs under
 `%LOCALAPPDATA%\Programs\ModernNotes`. It adds a Start Menu shortcut, offers an
@@ -105,10 +122,12 @@ optional desktop shortcut and includes an uninstaller. The installer also offers
 all-users mode that uses the standard Program Files location. It does not delete
 notes or settings when uninstalling.
 
-Linux packaging is configured in the repository and built by CI. Linux artifacts are
-not built on the Windows development machine used for the Windows release, so they
-have not been launched or package-tested here. Please test the package on your
-distribution before deploying it widely.
+The Linux artifacts were validated on clean virtual machines: the AppImage and
+`.deb` on Debian 13 and the `.rpm` on Fedora 43. Each format was installed (or
+extracted), launched both headlessly and with a real X11 server, checked for a
+valid SQLite database, and then removed. The AppImage was also run with no system
+Qt installed. The distribution packages are intentionally distribution-dependent;
+rebuild them on a similar release for the widest compatibility.
 
 ## Languages and calendars
 
@@ -142,11 +161,31 @@ rewritten by a display preference.
 ## Installation
 
 Release artifacts are produced by the tag-only workflow in
-[`.github/workflows/release.yml`](.github/workflows/release.yml). Ordinary commits and
-pull requests never publish a release. Download the latest files from the
-[Releases page](../../releases); the links below assume the current version, 1.0.0.
+[`.github/workflows/release.yml`](.github/workflows/release.yml). A release tag must
+be exactly `v<version>` where `<version>` matches the CMake project version. Ordinary
+commits, pull requests and manual workflow runs never publish a release. Download the
+files from the [Releases page](../../releases); the examples below use version 1.0.0.
+
+### Verify downloads
+
+Each release includes `SHA256SUMS.txt` covering every package. Verify it before
+installing. On Linux, place the packages and the checksum file in one directory:
+
+```bash
+sha256sum -c SHA256SUMS.txt
+```
+
+On Windows PowerShell, compare the reported hash with the matching line:
+
+```powershell
+Get-FileHash -Algorithm SHA256 .\ModernNotes-Setup-x64.exe
+Get-Content .\SHA256SUMS.txt
+```
 
 ### Windows
+
+Both Windows packages are 64-bit and target Windows 10 or later. Windows 11 x64 was
+tested; Windows 10 x64 is expected to work but was not run here.
 
 1. Download `ModernNotes-Setup-x64.exe` from the [Releases page](../../releases).
 2. Run the installer and choose an install location (per-user by default), then
@@ -155,34 +194,46 @@ pull requests never publish a release. Download the latest files from the
 4. Uninstall from **Settings → Apps → Installed apps** or the Start Menu uninstall
    entry. Notes and settings remain in `%APPDATA%`.
 
-For a portable copy, download `ModernNotes-1.0.0-win64.zip`, extract it and run
-`ModernNotes.exe`. No Qt or MSYS2 installation is required on the target machine.
+For a portable copy, download `ModernNotes-1.0.0-win64.zip`, extract the **entire**
+ZIP to a folder, then run `ModernNotes.exe` from that folder. No Qt, MinGW, MSYS2 or
+ICU installation is required on the target machine. Do not launch the executable
+directly from the ZIP viewer: Windows extracts only that file and the runtime DLLs
+would be left behind.
 
 ### Linux
 
-The release workflow is set up to produce three artifact types:
-
-- `ModernNotes-1.0.0-x86_64.AppImage` - self-contained; make it executable and run it.
-- `.deb` - install with `sudo apt install ./modernnotes_1.0.0_amd64.deb`.
-- `.rpm` - install with `sudo dnf install ./modernnotes-1.0.0-*.x86_64.rpm`.
-
-The `.deb` and `.rpm` packages use the distribution's Qt 6 packages as dependencies;
-the AppImage bundles its own Qt runtime and QML modules. Verify file checksums against
-the release's `SHA256SUMS.txt`.
+Choose the artifact for your distribution. The `.deb` and `.rpm` use the
+distribution's Qt 6 runtime; the AppImage bundles Qt and QML.
 
 ```bash
-# AppImage
+# AppImage - self-contained, tested on Debian 13
 chmod +x ModernNotes-1.0.0-x86_64.AppImage
 ./ModernNotes-1.0.0-x86_64.AppImage
 
-# Debian/Ubuntu
-sudo apt install ./modernnotes_1.0.0_amd64.deb
+# Debian 13 (trixie) - tested
+sudo apt install ./ModernNotes-1.0.0-linux-amd64.deb
 ModernNotes
 
-# Fedora/RHEL
-sudo dnf install ./modernnotes-1.0.0-*.x86_64.rpm
+# Fedora 43 - tested
+sudo dnf install ./ModernNotes-1.0.0-linux-x86_64.rpm
 ModernNotes
 ```
+
+Direct AppImage execution mounts the image through FUSE and needs a
+`fusermount` helper. Some minimal installations do not provide one; in that case
+the launcher reports `No suitable fusermount binary found`. Run the AppImage
+with its extraction fallback instead, which needs no FUSE:
+
+```bash
+./ModernNotes-1.0.0-x86_64.AppImage --appimage-extract-and-run
+```
+
+The app starts and stores notes exactly the same way in both modes.
+
+The `.deb` requires the Qt 6.8.2, ICU 76 and libstdc++ 14 libraries from Debian 13.
+It does **not** install on Ubuntu 24.04 or Debian 12, which ship Qt 6.4. Use the
+AppImage if its glibc baseline is met, or rebuild the package on that release. The
+`.rpm` is built for Fedora 43 and its Qt 6.10/ICU 77 runtime.
 
 Remove a distribution package with `sudo apt remove modernnotes` or
 `sudo dnf remove modernnotes`. Removing the AppImage is a matter of deleting the file.
@@ -217,9 +268,13 @@ pacman -S --needed `
   mingw-w64-x86_64-ninja `
   mingw-w64-x86_64-qt6-base `
   mingw-w64-x86_64-qt6-declarative `
-  mingw-w64-x86_64-qt6-tools `
   mingw-w64-x86_64-icu
 ```
+
+`qt6-base` provides `windeployqt`. The MINGW64 repository does not publish
+`mingw-w64-x86_64-qt6-tools` or `mingw-w64-x86_64-qt6-translations`, and they are not
+needed: the application catalogs are generated by `scripts/build_translations.py` and
+embedded in the executable.
 
 Configure and build:
 
@@ -232,11 +287,31 @@ cmake -S . -B build -G Ninja `
   -DCMAKE_CXX_COMPILER=C:/msys64/mingw64/bin/g++.exe
 
 cmake --build build --parallel 4
+# Development only: this executable has no bundled DLLs and needs the Qt/MSYS2
+# directories above on PATH. Do not distribute or double-click it from Explorer.
 .\build\ModernNotes.exe
 ```
 
-Qt must be on `PATH` for a plain development build. The deployment script collects the
-runtime automatically for distribution.
+Qt must be on `PATH` for a plain development build. For a distributable folder, run
+`scripts\deploy.ps1`; it stages every DLL, plugin and QML module and fails if a
+non-system dependency is missing. `scripts\build_installer.ps1` additionally builds
+the installer:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\deploy.ps1 -Zip
+powershell -ExecutionPolicy Bypass -File scripts\build_installer.ps1 -Zip
+```
+
+To verify an existing staged folder and launch it with a PATH that contains only
+Windows system directories:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\verify_windows_bundle.ps1 -DistDir dist\ModernNotes
+```
+
+`scripts\test_windows_artifacts.ps1` tests the release files themselves: it extracts the
+portable ZIP, verifies it, silently installs the setup into a temporary directory,
+verifies the installed payload and uninstalls it again.
 
 ### Linux
 
@@ -307,14 +382,30 @@ export LINUXDEPLOY_PLUGIN_QT=/path/to/linuxdeploy-plugin-qt
 bash scripts/build_appimage.sh
 ```
 
-CPack builds the Debian and RPM packages from the same CMake install rules:
+CPack builds both packages from the same CMake install rules. Build each format
+on its target distribution, because the RPM records the builder's library
+sonames (for example the ICU version):
 
 ```bash
-bash scripts/build_packages.sh
+# Debian/Ubuntu
+GENERATORS=DEB bash scripts/build_packages.sh
+
+# Fedora/RHEL
+GENERATORS=RPM bash scripts/build_packages.sh
 ```
 
 Artifacts are written to `dist/` and `build-linux-packages/`. Generated binaries and
 packages are intentionally ignored by Git.
+
+The shared validation script installs or extracts each artifact, launches it with
+a temporary profile and database, runs a SQLite integrity check and removes the
+package again (the Debian/RPM modes need root):
+
+```bash
+bash scripts/test_linux_artifacts.sh appimage
+sudo bash scripts/test_linux_artifacts.sh deb
+sudo bash scripts/test_linux_artifacts.sh rpm
+```
 
 ### Icon regeneration
 
@@ -421,7 +512,7 @@ they describe the known gaps:
 **Next**
 
 - Code-sign the Windows installer so SmartScreen can verify the publisher.
-- Smoke-test Linux artifacts on current Debian/Ubuntu and Fedora releases.
+- Extend the Linux test matrix to Ubuntu LTS and older Fedora/RHEL releases.
 - Add a reproducible Flatpak build if there is enough distribution demand.
 
 **Under consideration**
@@ -443,8 +534,15 @@ they describe the known gaps:
 - PDF export uses A4 defaults and may paginate very complex notes differently from the
   editor. Undo history is not persisted across restarts.
 - Non-English catalogs have not been reviewed by professional translators.
-- Linux packages are built by CI but are not locally verified on the Windows
-  development machine. Please test on your distribution.
+- The Linux packages are distribution-dependent: the `.deb` requires Debian 13's
+  Qt 6.8.2, ICU 76 and libstdc++ 14, and the `.rpm` requires Fedora 43's Qt 6.10
+  and ICU 77. Neither installs on Ubuntu 24.04 or Debian 12 (Qt 6.4); use the
+  AppImage if its glibc baseline is met, or rebuild the package on those releases.
+- The packages are not code-signed. Windows SmartScreen and Linux package managers
+  may warn about an unknown publisher.
+- Linux GUI validation used offscreen and Xvfb sessions, not a physical desktop.
+- The release workflow has been syntax-checked locally but has not yet run on
+  GitHub Actions.
 
 ## Contributing
 

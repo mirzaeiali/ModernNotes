@@ -17,8 +17,10 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
+#include <QQuickWindow>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QTimer>
 #include <QUrl>
 
 namespace {
@@ -246,6 +248,16 @@ int main(int argc, char *argv[])
 
     if (engine.rootObjects().isEmpty())
         return 1;
+
+    // Deployment smoke test hook: build scripts set MN_SMOKE_TEST to prove that
+    // the QML tree was instantiated, the root window is visible and the SQLite
+    // database opened. Normal launches never set this variable.
+    if (qEnvironmentVariableIsSet("MN_SMOKE_TEST")) {
+        auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
+        const bool ready = window && window->isVisible();
+        qInfo("MN_SMOKE_TEST ready=%d", ready ? 1 : 0);
+        QTimer::singleShot(1500, &app, [&app, ready]() { app.exit(ready ? 0 : 3); });
+    }
 
     return app.exec();
 }

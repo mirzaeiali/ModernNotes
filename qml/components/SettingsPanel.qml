@@ -12,6 +12,11 @@ Dialog {
 
     property string languageQuery: ""
 
+    // The timezone list is expensive to build (it computes an offset label for
+    // every zone). Bind it once here instead of reading localization.timeZones
+    // repeatedly for the model, the current index and the activation handler.
+    readonly property var timeZoneModel: localization.timeZones
+
     width: Math.min(580, Overlay.overlay ? Overlay.overlay.width - 40 : 520)
     padding: 22
     modal: true
@@ -484,11 +489,11 @@ Dialog {
                         color: Theme.textMuted
                     }
                     SettingCombo {
-                        model: localization.timeZones
+                        model: control.timeZoneModel
                         textRole: "label"
-                        currentIndex: control.indexOfId(localization.timeZones, localization.timeZone)
+                        currentIndex: control.indexOfId(control.timeZoneModel, localization.timeZone)
                         onActivated: function(index) {
-                            var item = localization.timeZones[index];
+                            var item = control.timeZoneModel[index];
                             if (item)
                                 localization.timeZone = item.id;
                         }

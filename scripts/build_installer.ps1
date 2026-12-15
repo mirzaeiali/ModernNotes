@@ -4,7 +4,8 @@
 
 .DESCRIPTION
     Runs scripts\deploy.ps1 to stage every Qt DLL, QML module, plugin, ICU
-    library, compiler runtime and Qt translation, then compiles
+    library, compiler runtime and Qt translation, verifies that the staged
+    runtime is complete and launchable with a sanitized PATH, then compiles
     packaging\windows\ModernNotes.iss with Inno Setup.
 
     The resulting installer is dist\ModernNotes-Setup-x64.exe. It installs for
@@ -17,13 +18,22 @@
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File scripts\build_installer.ps1 -SkipDeploy
+
+.EXAMPLE
+    powershell -ExecutionPolicy Bypass -File scripts\build_installer.ps1 -BuildDir build-release -SkipBuild -Zip
+
+.NOTES
+    -SkipBuild stages the existing Release build instead of rebuilding it. CI
+    and the release workflow use this after their test build.
 #>
 param(
-    [string]$QtRoot = "C:\msys64\mingw64",
+    [string]$QtRoot = "",
     [string]$BuildDir = "",
     [string]$QtTranslationsDir = "",
     [string]$InnoSetup = "",
     [switch]$SkipDeploy,
+    [switch]$SkipBuild,
+    [switch]$SkipVerify,
     [switch]$Zip
 )
 
@@ -59,10 +69,6 @@ if ($cmakeFile -notmatch 'project\(ModernNotes VERSION ([0-9]+\.[0-9]+\.[0-9]+)'
     throw "Could not read the project version from CMakeLists.txt."
 }
 $version = $Matches[1]
-$issVersion = (Select-String -Path $iss -Pattern '#define MyAppVersion "([^"]+)"').Matches[0].Groups[1].Value
-if ($version -ne $issVersion) {
-    throw "Version mismatch: CMakeLists.txt has $version but ModernNotes.iss has $issVersion."
-}
 
 if (-not $SkipDeploy) {
     $deployArgs = @{
@@ -71,18 +77,35 @@ if (-not $SkipDeploy) {
         DistDir = $distDir
     }
     if ($QtTranslationsDir) { $deployArgs.QtTranslationsDir = $QtTranslationsDir }
+    if ($SkipBuild) { $deployArgs.SkipBuild = $true }
     if ($Zip) { $deployArgs.Zip = $true }
     & (Join-Path $PSScriptRoot "deploy.ps1") @deployArgs
-    if ($LASTEXITCODE -ne 0) { throw "Deployment failed." }
 }
 if (-not (Test-Path (Join-Path $distDir "ModernNotes.exe"))) {
     throw "The staged application was not found at $distDir."
 }
 
-Write-Host "==> Compiling the installer" -ForegroundColor Cyan
-& $iscc $iss
+# Fail before packaging if the staged folder depends on the developer's Qt,
+# MinGW or ICU installation. The smoke test launches the application with a
+# PATH that contains only the Windows system directories.
+if (-not $SkipVerify) {
+    Write-Host "==> Verifying the staged runtime" -ForegroundColor Cyan
+    & (Join-Path $PSScriptRoot "verify_windows_bundle.ps1") -DistDir $distDir -QtRoot $QtRoot
+    if ($LASTEXITCODE -ne 0) {
+        throw "Windows runtime verification failed. The installer was not built."
+    }
+}
+
+Write-Host "==> Compiling the installer (version $version)" -ForegroundColor Cyan
+& $iscc "/DMyAppVersion=$version" $iss
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed." }
 if (-not (Test-Path $setup)) { throw "Installer was not produced at $setup." }
+
+# Inno Setup pads fixed-width version strings with spaces, so trim before comparing.
+$setupVersion = (Get-Item $setup).VersionInfo.ProductVersion.Trim()
+if ($setupVersion -ne $version) {
+    throw "Installer version metadata is $setupVersion, expected $version."
+}
 
 $hash = (Get-FileHash -Algorithm SHA256 $setup).Hash.ToLowerInvariant()
 $size = [math]::Round((Get-Item $setup).Length / 1MB, 1)
@@ -91,3 +114,12 @@ Write-Host "Installer: $setup" -ForegroundColor Green
 Write-Host "Version:   $version"
 Write-Host "Size:      $size MiB"
 Write-Host "SHA-256:   $hash"
+
+$zipPath = Join-Path $root "dist\ModernNotes-$version-win64.zip"
+if (Test-Path $zipPath) {
+    $zipHash = (Get-FileHash -Algorithm SHA256 $zipPath).Hash.ToLowerInvariant()
+    $zipSize = [math]::Round((Get-Item $zipPath).Length / 1MB, 1)
+    Write-Host "Portable:  $zipPath" -ForegroundColor Green
+    Write-Host "Size:      $zipSize MiB"
+    Write-Host "SHA-256:   $zipHash"
+}

@@ -1,10 +1,14 @@
 ; ModernNotes Windows installer (Inno Setup 6).
 ;
 ; Build with scripts\build_installer.ps1. The script stages the complete,
-; self-contained application in dist\ModernNotes first, then invokes ISCC.
+; self-contained application in dist\ModernNotes first, reads the version from
+; CMakeLists.txt and passes it to ISCC as /DMyAppVersion=<version>.
+
+#ifndef MyAppVersion
+  #error MyAppVersion must be supplied with /DMyAppVersion=<version>
+#endif
 
 #define MyAppName "ModernNotes"
-#define MyAppVersion "1.0.0"
 #define MyAppPublisher "ModernNotes"
 #define MyAppExeName "ModernNotes.exe"
 
@@ -50,7 +54,24 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 [Tasks]
 Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription: "Additional shortcuts:"; Flags: unchecked
 
+[InstallDelete]
+; Remove runtime directories from a previous version before the new payload is
+; copied. Only the application directory is touched; notes and settings live in
+; %APPDATA%\ModernNotes and are never part of the installation directory.
+Type: filesandordirs; Name: "{app}\qml"
+Type: filesandordirs; Name: "{app}\translations"
+Type: filesandordirs; Name: "{app}\platforms"
+Type: filesandordirs; Name: "{app}\sqldrivers"
+Type: filesandordirs; Name: "{app}\imageformats"
+Type: filesandordirs; Name: "{app}\tls"
+Type: filesandordirs; Name: "{app}\networkinformation"
+Type: filesandordirs; Name: "{app}\generic"
+Type: filesandordirs; Name: "{app}\licenses"
+Type: files; Name: "{app}\qt.conf"
+
 [Files]
+; The staged folder is produced by scripts\deploy.ps1 and is verified to contain
+; the complete Qt, MinGW, ICU and SQLite runtime before this script runs.
 Source: "..\..\dist\ModernNotes\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
@@ -62,8 +83,9 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDi
 Filename: "{app}\{#MyAppExeName}"; Description: "Launch {#MyAppName}"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
-; Only generated files inside the installation directory are removed. Notes,
-; settings and backups remain in the user's application-data directory.
+; Only generated runtime files inside the installation directory are removed.
+; Notes, settings and backups remain in %APPDATA%\ModernNotes and survive both
+; upgrades and uninstalls.
 Type: filesandordirs; Name: "{app}\qml"
 Type: filesandordirs; Name: "{app}\plugins"
 Type: filesandordirs; Name: "{app}\translations"
